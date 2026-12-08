@@ -14,10 +14,10 @@ export class Etiqueta {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'varchar', length: 80 })
+  @Column({ type: 'varchar', length: 60 })
   nombre!: string;
 
-  @Column({ type: 'varchar', length: 80 })
+    @Column({ type: 'varchar', length: 60 })
   slug!: string;
 
   @ManyToMany(() => Articulo, (articulo) => articulo.etiquetas)

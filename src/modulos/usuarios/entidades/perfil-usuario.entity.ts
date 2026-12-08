@@ -13,15 +13,26 @@ export class PerfilUsuario {
   id!: string;
 
   @OneToOne(() => Usuario, (usuario) => usuario.perfil, {
-    nullable: false,
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'usuario_id' })
   usuario!: Usuario;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'nombre_completo', type: 'varchar', length: 120 })
+  nombreCompleto!: string;
+
+  @Column({ type: 'varchar', length: 100, default: 'Centro' })
+  barrio!: string;
+
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  telefono!: string | null;
+
+  @Column({ type: 'varchar', length: 300, nullable: true })
   biografia!: string | null;
 
-  @Column({ name: 'foto_url', type: 'varchar', length: 500, nullable: true })
-  fotoUrl!: string | null;
+  @Column({ name: 'puntaje_confianza', type: 'int', default: 0 })
+  puntajeConfianza!: number;
+
+  @Column({ name: 'intercambios_exitosos', type: 'int', default: 0 })
+  intercambiosExitosos!: number;
 }

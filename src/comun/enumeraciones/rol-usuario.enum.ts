@@ -1,4 +1,5 @@
 export enum RolUsuario {
-  ADMINISTRADOR = 'administrador',
-  USUARIO = 'usuario',
+  VECINO = 'VECINO',
+  GESTOR_ACOPIO = 'GESTOR_ACOPIO',
+  ADMIN = 'ADMIN',
 }

@@ -1,7 +1,7 @@
 export enum EstadoIntercambio {
-  PENDIENTE = 'pendiente',
-  ACEPTADO = 'aceptado',
-  RECHAZADO = 'rechazado',
-  COMPLETADO = 'completado',
-  CANCELADO = 'cancelado',
+  PENDIENTE = 'PENDIENTE',
+  ACEPTADA = 'ACEPTADA',
+  RECHAZADA = 'RECHAZADA',
+  COMPLETADA = 'COMPLETADA',
+  CANCELADA = 'CANCELADA',
 }
