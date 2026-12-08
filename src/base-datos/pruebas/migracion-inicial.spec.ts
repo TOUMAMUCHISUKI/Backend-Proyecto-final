@@ -2,7 +2,7 @@ import { QueryRunner, Table } from 'typeorm';
 import { CrearEsquemaInicial20261207213600 } from '../migraciones/20261207213600-CrearEsquemaInicial';
 
 describe('CrearEsquemaInicial20261207213600', () => {
-  it('crea las ocho entidades y sus dos tablas de unión con claves foráneas', async () => {
+  it('crea las entidades y tablas de unión con claves foráneas', async () => {
     const tablas: Table[] = [];
     const queryRunner = {
       createTable: async (tabla: Table) => {
@@ -23,6 +23,7 @@ describe('CrearEsquemaInicial20261207213600', () => {
       'notificaciones',
       'articulos_etiquetas',
       'intercambios_articulos',
+      'mensajes_chat',
     ]);
     expect(
       tablas.find((tabla) => tabla.name === 'perfiles_usuario')?.indices.some(
