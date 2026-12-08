@@ -10,7 +10,7 @@ import { SemillaInicialService } from './semilla-inicial.service';
 describe('SemillaInicialService', () => {
   const valoresConfiguracion: Record<string, string> = {
     ADMIN_CORREO: 'admin@ecotruequemocoa.org',
-    ADMIN_CONTRASENA: 'AdminMocoa2026*',
+    ADMIN_CONTRASENA: 'clave123',
     ADMIN_NOMBRE: 'Administrador EcoTrueque Mocoa',
     ADMIN_BARRIO: 'Centro',
     ADMIN_TELEFONO: '3100000000',

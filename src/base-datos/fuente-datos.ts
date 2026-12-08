@@ -1,10 +1,11 @@
 import { config } from 'dotenv';
 import { DataSource } from 'typeorm';
 import { ENTIDADES_TYPEORM } from './entidades-typeorm';
+import { obtenerArchivosEntorno } from '../configuracion/archivos-entorno';
 import { validarEntorno } from '../configuracion/esquema-entorno';
 
 config({
-  path: `.env.${process.env.NODE_ENV || 'development'}`,
+  path: obtenerArchivosEntorno(),
 });
 validarEntorno();
 
