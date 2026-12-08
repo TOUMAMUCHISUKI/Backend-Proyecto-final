@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { crearConfiguracionBd } from './configuracion/configuracion-bd';
 import { esquemaEntorno } from './configuracion/esquema-entorno';
 import { MiddlewareRegistroPeticiones } from './comun/middlewares/registro-peticiones.middleware';
+import { BaseDatosModule } from './base-datos/base-datos.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { MiddlewareRegistroPeticiones } from './comun/middlewares/registro-petic
       inject: [ConfigService],
       useFactory: crearConfiguracionBd,
     }),
+    BaseDatosModule,
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

@@ -1,7 +1,5 @@
 export enum EstadoArticulo {
-  DISPONIBLE = 'disponible',
-  RESERVADO = 'reservado',
-  INTERCAMBIADO = 'intercambiado',
-  DONADO = 'donado',
-  INACTIVO = 'inactivo',
+  DISPONIBLE = 'DISPONIBLE',
+  RESERVADO = 'RESERVADO',
+  COMPLETADO = 'COMPLETADO',
 }
