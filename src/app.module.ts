@@ -5,6 +5,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { join } from 'node:path';
+import { obtenerArchivosEntorno } from './configuracion/archivos-entorno';
 import { crearConfiguracionBd } from './configuracion/configuracion-bd';
 import { esquemaEntorno } from './configuracion/esquema-entorno';
 import { MiddlewareRegistroPeticiones } from './comun/middlewares/registro-peticiones.middleware';
@@ -14,7 +15,7 @@ import { BaseDatosModule } from './base-datos/base-datos.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
+      envFilePath: obtenerArchivosEntorno(),
       validationSchema: esquemaEntorno,
       validationOptions: {
         abortEarly: false,
