@@ -30,7 +30,7 @@ export class AutenticacionService {
       nombre: dto.nombreCompleto,
       barrio: dto.barrio,
       telefono: dto.telefono ?? null,
-      rol: RolUsuario.VECINO,
+      rol: RolUsuario.USUARIO,
       activo: true,
     });
 

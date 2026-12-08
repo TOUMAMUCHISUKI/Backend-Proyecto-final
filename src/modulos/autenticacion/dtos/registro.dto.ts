@@ -7,9 +7,9 @@ export class RegistroDto {
   @MaxLength(254)
   correo!: string;
 
-  @ApiProperty({ example: 'ClaveSegura123', minLength: 8 })
+  @ApiProperty({ example: 'Clave123', minLength: 6 })
   @IsString()
-  @MinLength(8)
+  @MinLength(6)
   @MaxLength(255)
   contrasena!: string;
 

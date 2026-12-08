@@ -10,8 +10,8 @@ import { Donacion } from './donacion.entity';
 
 @Entity({ name: 'acopios' })
 export class Acopio {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   @Column({ type: 'varchar', length: 120 })
   nombre!: string;

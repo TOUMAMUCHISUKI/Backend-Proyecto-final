@@ -102,7 +102,7 @@ export class NotificacionesService {
     nombreVecino: string,
     tituloArticulo: string,
     barrio: string,
-    intercambioId: string,
+    intercambioId: number,
   ): Promise<void> {
     await this.enviar(
       destinatario,

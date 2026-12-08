@@ -36,12 +36,12 @@ describe('AutenticacionService', () => {
     usuarios.buscarPorCorreo.mockResolvedValue(null);
     (bcrypt.hash as jest.Mock).mockResolvedValue('hash-seguro');
     usuarios.crear.mockResolvedValue({
-      id: 'usuario-1',
+      id: 1,
       correo: 'milton@mocoa.co',
       contrasenaHash: 'hash-seguro',
       nombre: 'Milton',
       barrio: 'Centro',
-      rol: RolUsuario.VECINO,
+      rol: RolUsuario.USUARIO,
       activo: true,
     } as never);
 
@@ -76,16 +76,16 @@ describe('AutenticacionService', () => {
 
   it('genera JWT al iniciar sesion', async () => {
     const usuario = {
-      id: 'usuario-1',
+      id: 1,
       correo: 'milton@mocoa.co',
-      rol: RolUsuario.VECINO,
+      rol: RolUsuario.USUARIO,
       contrasenaHash: 'hash',
     } as never;
     const resultado = await servicio.iniciarSesion(usuario);
     expect(jwt.signAsync).toHaveBeenCalledWith({
-      sub: 'usuario-1',
+      sub: 1,
       correo: 'milton@mocoa.co',
-      rol: RolUsuario.VECINO,
+      rol: RolUsuario.USUARIO,
     });
     expect(resultado.tokenAcceso).toBe('token-jwt');
   });

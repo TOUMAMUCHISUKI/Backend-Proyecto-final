@@ -31,7 +31,7 @@ export class UsuariosService {
     return consulta.getOne();
   }
 
-  async buscarPorId(id: string): Promise<Usuario | null> {
+  async buscarPorId(id: number): Promise<Usuario | null> {
     return this.usuarios.findOne({
       where: { id },
       relations: { perfil: true },
@@ -51,7 +51,7 @@ export class UsuariosService {
     });
   }
 
-  async actualizarPerfil(id: string, dto: ActualizarPerfilDto): Promise<Usuario> {
+  async actualizarPerfil(id: number, dto: ActualizarPerfilDto): Promise<Usuario> {
     const usuario = await this.buscarPorId(id);
     if (!usuario) {
       throw new NotFoundException('El usuario no existe.');
@@ -73,7 +73,7 @@ export class UsuariosService {
     return usuario;
   }
 
-  async cambiarRol(id: string, rol: RolUsuario): Promise<Usuario> {
+  async cambiarRol(id: number, rol: RolUsuario): Promise<Usuario> {
     const usuario = await this.buscarPorId(id);
     if (!usuario) {
       throw new NotFoundException('El usuario no existe.');
@@ -82,7 +82,7 @@ export class UsuariosService {
     return this.usuarios.save(usuario);
   }
 
-  async obtenerPerfil(id: string): Promise<{ usuario: Usuario; reputacion: number }> {
+  async obtenerPerfil(id: number): Promise<{ usuario: Usuario; reputacion: number }> {
     const usuario = await this.buscarPorId(id);
     if (!usuario) {
       throw new NotFoundException('El usuario no existe.');

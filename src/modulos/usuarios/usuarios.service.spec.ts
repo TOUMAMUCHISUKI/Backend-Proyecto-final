@@ -20,7 +20,7 @@ describe('UsuariosService', () => {
     };
     const servicio = crearServicio(usuarioRepo, perfilRepo);
 
-    const resultado = await servicio.actualizarPerfil('u1', {
+    const resultado = await servicio.actualizarPerfil(1, {
       nombreCompleto: 'Nuevo Nombre',
       barrio: 'San Miguel',
       telefono: '3001234567',
@@ -32,21 +32,21 @@ describe('UsuariosService', () => {
   });
 
   it('cambia el rol', async () => {
-    const usuario = { id: 'u1', rol: RolUsuario.VECINO };
+    const usuario = { id: 1, rol: RolUsuario.USUARIO };
     const usuarioRepo = {
       findOne: jest.fn().mockResolvedValue(usuario),
       save: jest.fn().mockImplementation(async (valor) => valor),
     };
     const servicio = crearServicio(usuarioRepo, {});
-    const resultado = await servicio.cambiarRol('u1', RolUsuario.ADMIN);
-    expect(resultado.rol).toBe(RolUsuario.ADMIN);
+    const resultado = await servicio.cambiarRol(1, RolUsuario.ADMINISTRADOR);
+    expect(resultado.rol).toBe(RolUsuario.ADMINISTRADOR);
   });
 
   it('lanza 404 si el usuario no existe', async () => {
     const usuarioRepo = { findOne: jest.fn().mockResolvedValue(null) };
     const servicio = crearServicio(usuarioRepo, {});
     await expect(
-      servicio.cambiarRol('missing', RolUsuario.ADMIN),
+      servicio.cambiarRol(999, RolUsuario.ADMINISTRADOR),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 });

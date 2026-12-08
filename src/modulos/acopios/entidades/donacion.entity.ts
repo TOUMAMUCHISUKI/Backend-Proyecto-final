@@ -13,8 +13,8 @@ import { Acopio } from './acopio.entity';
 
 @Entity({ name: 'donaciones' })
 export class Donacion {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   @Column({ type: 'text' })
   descripcion!: string;

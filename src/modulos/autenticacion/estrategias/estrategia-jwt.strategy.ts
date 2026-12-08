@@ -4,7 +4,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
 interface PayloadJwt {
-  sub: string;
+  sub: number;
   correo: string;
   rol: string;
 }

@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Patch,
+  ParseIntPipe,
   Put,
   Request,
   UseGuards,
@@ -18,7 +19,7 @@ import { CambiarRolDto } from './dtos/cambiar-rol.dto';
 import { UsuariosService } from './usuarios.service';
 
 interface SolicitudAutenticada {
-  user: { id: string };
+  user: { id: number };
 }
 
 @ApiTags('Usuarios')
@@ -44,8 +45,8 @@ export class UsuariosController {
 
   @Patch(':id/rol')
   @UseGuards(GuardiaJwt, GuardiaRoles)
-  @Roles(RolUsuario.ADMIN, RolUsuario.ADMINISTRADOR)
-  cambiarRol(@Param('id') id: string, @Body() dto: CambiarRolDto) {
+  @Roles(RolUsuario.ADMINISTRADOR)
+  cambiarRol(@Param('id', ParseIntPipe) id: number, @Body() dto: CambiarRolDto) {
     return this.usuariosService.cambiarRol(id, dto.rol);
   }
 }

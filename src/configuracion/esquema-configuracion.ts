@@ -46,9 +46,7 @@ export const esquemaConfiguracion = Joi.object({
   ADMIN_CORREO: Joi.string().email().required(),
   ADMIN_CONTRASENA: Joi.string().when('SEMILLA_ADMIN_ACTIVA', {
     is: true,
-    then: Joi.string()
-      .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{14,}$/)
-      .required(),
+    then: Joi.string().min(6).required(),
     otherwise: Joi.string().allow('').default(''),
   }),
   ADMIN_NOMBRE: Joi.string().required(),

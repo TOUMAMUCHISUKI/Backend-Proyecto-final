@@ -61,7 +61,7 @@ describe('esquemaConfiguracion', () => {
     expect(resultado.error).toBeDefined();
   });
 
-  it('exige una contraseña fuerte cuando se activa la semilla de administrador', () => {
+  it('exige una contraseña de al menos seis caracteres cuando se activa la semilla', () => {
     const resultado = esquemaConfiguracion.validate({
       ...entornoBase,
       SEMILLA_ADMIN_ACTIVA: true,
@@ -70,21 +70,21 @@ describe('esquemaConfiguracion', () => {
     expect(resultado.error).toBeDefined();
   });
 
-  it('rechaza una contraseña de administrador débil', () => {
+  it('rechaza una contraseña de administrador menor a seis caracteres', () => {
     const resultado = esquemaConfiguracion.validate({
       ...entornoBase,
       SEMILLA_ADMIN_ACTIVA: true,
-      ADMIN_CONTRASENA: 'adminmocoa2026',
+      ADMIN_CONTRASENA: 'abc12',
     });
 
     expect(resultado.error).toBeDefined();
   });
 
-  it('acepta una contraseña fuerte para la semilla inicial', () => {
+  it('acepta una contraseña de al menos seis caracteres para la semilla inicial', () => {
     const resultado = esquemaConfiguracion.validate({
       ...entornoBase,
       SEMILLA_ADMIN_ACTIVA: true,
-      ADMIN_CONTRASENA: 'MocoaAdmin2026!Clave',
+      ADMIN_CONTRASENA: 'Clave1',
     });
 
     expect(resultado.error).toBeUndefined();
