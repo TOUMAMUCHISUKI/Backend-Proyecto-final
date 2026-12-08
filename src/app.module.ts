@@ -14,6 +14,9 @@ import { Intercambio } from './modulos/intercambios/entidades/intercambio.entity
 import { Acopio } from './modulos/acopios/entidades/acopio.entity';
 import { Donacion } from './modulos/acopios/entidades/donacion.entity';
 import { Notificacion } from './modulos/notificaciones/entidades/notificacion.entity';
+import { AutenticacionModule } from './modulos/autenticacion/autenticacion.module';
+import { UsuariosModule } from './modulos/usuarios/usuarios.module';
+import { NotificacionesModule } from './modulos/notificaciones/notificaciones.module';
 
 function leerNumero(
   configuracion: ConfigService,
@@ -85,6 +88,9 @@ function leerBooleano(configuracion: ConfigService, clave: string): boolean {
         },
       ],
     }),
+    UsuariosModule,
+    NotificacionesModule,
+    AutenticacionModule,
   ],
   providers: [
     {
