@@ -1,4 +1,4 @@
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -6,7 +6,8 @@ import { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import * as os from 'node:os';
 import { AppModule } from './app.module';
-import { FiltroExcepcionesGlobales } from './comun/filtros/filtro-excepciones-globales.filter';
+import { FiltroExcepcionesHttp } from './comun/filtros/filtro-excepciones-http.filter';
+import { InterceptorRespuesta } from './comun/interceptores/interceptor-respuesta.interceptor';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -15,15 +16,24 @@ async function bootstrap(): Promise<void> {
   if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
     throw new Error('PUERTO debe ser un puerto válido.');
   }
-  const prefijoApi = configuracion.getOrThrow<string>('PREFIJO_API');
+
+  const prefijoApi = configuracion
+    .getOrThrow<string>('PREFIJO_API')
+    .replace(/^\/+|\/+$/g, '');
+  const urlBase = configuracion
+    .getOrThrow<string>('URL_BASE')
+    .replace(/\/+$/g, '');
   const origenesCors = configuracion
     .getOrThrow<string>('CORS_ORIGENES')
     .split(',')
     .map((origen) => origen.trim())
     .filter(Boolean);
 
-  app.use(helmet());
-  // Swagger UI requiere scripts inline; la CSP sigue activa en las rutas de la API.
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(
     '/documentacion',
     (_solicitud: Request, respuesta: Response, siguiente: NextFunction) => {
@@ -39,18 +49,26 @@ async function bootstrap(): Promise<void> {
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
-      transform: true,
       forbidNonWhitelisted: true,
+      transform: true,
+      transformOptions: { enableImplicitConversion: true },
     }),
   );
-  app.useGlobalFilters(new FiltroExcepcionesGlobales());
+  app.useGlobalFilters(new FiltroExcepcionesHttp());
+  app.useGlobalInterceptors(new InterceptorRespuesta());
 
+  const descripcion = [
+    'API REST de EcoTrueque Mocoa.',
+    '',
+    '| Transporte | Namespace / ruta |',
+    '| --- | --- |',
+    '| WebSocket | `/tiempo-real` |',
+    '| Consola WebSocket | [`/consola-ws.html`](/consola-ws.html) |',
+  ].join('\n');
   const documento = new DocumentBuilder()
-    .setTitle('EcoTrueque Mocoa')
-    .setDescription(
-      'API REST y WebSockets de la Red Comunitaria de Trueque, Donación y Acopio Barrial.',
-    )
-    .setVersion('1.0.0')
+    .setTitle('API EcoTrueque Mocoa')
+    .setDescription(descripcion)
+    .setVersion('1.0')
     .addBearerAuth()
     .build();
 
@@ -62,15 +80,25 @@ async function bootstrap(): Promise<void> {
 
   await app.listen(puerto);
 
-  console.info(`
-============================================================
- EcoTrueque Mocoa API
- Entorno: ${configuracion.getOrThrow<string>('NODE_ENV')}
- URL: ${await app.getUrl()}
- Documentacion: ${await app.getUrl()}/documentacion
- Sistema: ${os.type()} ${os.release()} ${os.arch()}
-============================================================
-`);
+  const memoriaTotalGb = (os.totalmem() / 1024 ** 3).toFixed(2);
+  const memoriaLibreGb = (os.freemem() / 1024 ** 3).toFixed(2);
+  const urlApi = `${urlBase}/${prefijoApi}`;
+  const logger = new Logger('Arranque');
+
+  logger.log(
+    [
+      '============================================================',
+      'EcoTrueque Mocoa API',
+      `Equipo: ${os.hostname()}`,
+      `Memoria RAM libre/total: ${memoriaLibreGb}/${memoriaTotalGb} GB`,
+      `Node.js: ${process.version}`,
+      `REST: ${urlApi}`,
+      `Swagger: ${urlBase}/documentacion`,
+      `WebSocket: ${urlBase}/tiempo-real`,
+      `Consola WebSocket: ${urlBase}/consola-ws.html`,
+      '============================================================',
+    ].join('\n'),
+  );
 }
 
 void bootstrap();

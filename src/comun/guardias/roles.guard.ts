@@ -1,11 +1,12 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
-import { CLAVE_ROLES } from '../decoradores/roles.decorador';
+import { ROLES_CLAVE } from '../decoradores/roles.decorator';
 import { RolUsuario } from '../enumeraciones/rol-usuario.enum';
 
 interface SolicitudConUsuario extends Request {
@@ -20,7 +21,7 @@ export class GuardiaRoles implements CanActivate {
 
   canActivate(contexto: ExecutionContext): boolean {
     const roles = this.reflector.getAllAndOverride<RolUsuario[]>(
-      CLAVE_ROLES,
+      ROLES_CLAVE,
       [contexto.getHandler(), contexto.getClass()],
     );
 
@@ -32,6 +33,12 @@ export class GuardiaRoles implements CanActivate {
       .switchToHttp()
       .getRequest<SolicitudConUsuario>();
 
-    return Boolean(solicitud.user?.rol && roles.includes(solicitud.user.rol));
+    if (!solicitud.user?.rol || !roles.includes(solicitud.user.rol)) {
+      throw new ForbiddenException(
+        'No tienes permisos para realizar esta acción',
+      );
+    }
+
+    return true;
   }
 }
