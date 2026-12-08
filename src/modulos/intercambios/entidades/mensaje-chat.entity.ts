@@ -6,28 +6,25 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { SolicitudIntercambio } from './solicitud-intercambio.entity';
 import { Usuario } from '../../usuarios/entidades/usuario.entity';
+import { Intercambio } from './intercambio.entity';
 
 @Entity({ name: 'mensajes_chat' })
 export class MensajeChat {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
-  @Column({ type: 'varchar', length: 500 })
+  @ManyToOne(() => Intercambio, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'intercambio_id' })
+  intercambio!: Intercambio;
+
+  @ManyToOne(() => Usuario, { nullable: false, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'usuario_id' })
+  usuario!: Usuario;
+
+  @Column({ type: 'text' })
   contenido!: string;
 
-  @CreateDateColumn({ name: 'enviado_en', type: 'datetime', precision: 6 })
-  enviadoEn!: Date;
-
-  @ManyToOne(() => SolicitudIntercambio, (intercambio) => intercambio.mensajes, {
-    nullable: false,
-    onDelete: 'CASCADE',
-  })
-  @JoinColumn({ name: 'intercambio_id' })
-  intercambio!: SolicitudIntercambio;
-
-  @ManyToOne(() => Usuario, { nullable: false })
-  @JoinColumn({ name: 'remitente_id' })
-  remitente!: Usuario;
+  @CreateDateColumn({ name: 'creado_en', type: 'datetime', precision: 6 })
+  creadoEn!: Date;
 }

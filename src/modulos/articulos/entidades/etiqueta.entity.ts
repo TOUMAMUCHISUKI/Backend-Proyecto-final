@@ -11,13 +11,13 @@ import { Articulo } from './articulo.entity';
 @Index('uq_etiquetas_slug', ['slug'], { unique: true })
 @Entity({ name: 'etiquetas' })
 export class Etiqueta {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
-  @Column({ type: 'varchar', length: 60 })
+  @Column({ type: 'varchar', length: 80 })
   nombre!: string;
 
-    @Column({ type: 'varchar', length: 60 })
+  @Column({ type: 'varchar', length: 80 })
   slug!: string;
 
   @ManyToMany(() => Articulo, (articulo) => articulo.etiquetas)

@@ -9,30 +9,25 @@ import { Usuario } from './usuario.entity';
 
 @Entity({ name: 'perfiles_usuario' })
 export class PerfilUsuario {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   @OneToOne(() => Usuario, (usuario) => usuario.perfil, {
+    nullable: false,
     onDelete: 'CASCADE',
   })
   @JoinColumn({ name: 'usuario_id' })
   usuario!: Usuario;
 
-  @Column({ name: 'nombre_completo', type: 'varchar', length: 120 })
-  nombreCompleto!: string;
-
-  @Column({ type: 'varchar', length: 100, default: 'Centro' })
-  barrio!: string;
-
-  @Column({ type: 'varchar', length: 30, nullable: true })
-  telefono!: string | null;
-
-  @Column({ type: 'varchar', length: 300, nullable: true })
+  @Column({ type: 'text', nullable: true })
   biografia!: string | null;
 
-  @Column({ name: 'puntaje_confianza', type: 'int', default: 0 })
-  puntajeConfianza!: number;
+  @Column({ name: 'foto_url', type: 'varchar', length: 500, nullable: true })
+  fotoUrl!: string | null;
 
-  @Column({ name: 'intercambios_exitosos', type: 'int', default: 0 })
+  @Column({ name: 'intercambios_exitosos', type: 'int', unsigned: true, default: 0 })
   intercambiosExitosos!: number;
+
+  @Column({ name: 'puntaje_confianza', type: 'int', unsigned: true, default: 0 })
+  puntajeConfianza!: number;
 }

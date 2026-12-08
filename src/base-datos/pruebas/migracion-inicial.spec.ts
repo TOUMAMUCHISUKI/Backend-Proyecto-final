@@ -1,8 +1,8 @@
 import { QueryRunner, Table } from 'typeorm';
-import { EsquemaInicial20261207213600 } from '../migraciones/20261207213600-EsquemaInicial';
+import { CrearEsquemaInicial20261207213600 } from '../migraciones/20261207213600-CrearEsquemaInicial';
 
-describe('EsquemaInicial20261207213600', () => {
-  it('crea las ocho entidades y la tabla puente con claves foráneas', async () => {
+describe('CrearEsquemaInicial20261207213600', () => {
+  it('crea las entidades y tablas de unión con claves foráneas', async () => {
     const tablas: Table[] = [];
     const queryRunner = {
       createTable: async (tabla: Table) => {
@@ -10,18 +10,20 @@ describe('EsquemaInicial20261207213600', () => {
       },
     } as unknown as QueryRunner;
 
-    await new EsquemaInicial20261207213600().up(queryRunner);
+    await new CrearEsquemaInicial20261207213600().up(queryRunner);
 
     expect(tablas.map((tabla) => tabla.name)).toEqual([
       'usuarios',
       'perfiles_usuario',
       'etiquetas',
       'articulos',
-      'solicitudes_intercambio',
-      'mensajes_chat',
-      'puntos_acopio',
-      'aportes_acopio',
+      'intercambios',
+      'acopios',
+      'donaciones',
+      'notificaciones',
       'articulos_etiquetas',
+      'intercambios_articulos',
+      'mensajes_chat',
     ]);
     expect(
       tablas.find((tabla) => tabla.name === 'perfiles_usuario')?.indices.some(
@@ -30,6 +32,10 @@ describe('EsquemaInicial20261207213600', () => {
     ).toBe(true);
     expect(
       tablas.find((tabla) => tabla.name === 'articulos_etiquetas')
+        ?.foreignKeys,
+    ).toHaveLength(2);
+    expect(
+      tablas.find((tabla) => tabla.name === 'intercambios_articulos')
         ?.foreignKeys,
     ).toHaveLength(2);
   });

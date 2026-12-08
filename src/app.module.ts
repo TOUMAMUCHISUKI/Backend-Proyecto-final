@@ -1,57 +1,113 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { ServeStaticModule } from '@nestjs/serve-static';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { join } from 'node:path';
-import { obtenerArchivosEntorno } from './configuracion/archivos-entorno';
-import { crearConfiguracionBd } from './configuracion/configuracion-bd';
-import { esquemaEntorno } from './configuracion/esquema-entorno';
-import { MiddlewareRegistroPeticiones } from './comun/middlewares/registro-peticiones.middleware';
-import { BaseDatosModule } from './base-datos/base-datos.module';
+import { Module } from '@nestjs/common';
+import { esquemaConfiguracion } from './configuracion/esquema-configuracion';
+import { GuardiaRoles } from './comun/guardias/guardia-roles.guard';
+import { InterceptorHateoas } from './comun/interceptores/interceptor-hateoas.interceptor';
+import { Usuario } from './modulos/usuarios/entidades/usuario.entity';
+import { PerfilUsuario } from './modulos/usuarios/entidades/perfil-usuario.entity';
+import { Articulo } from './modulos/articulos/entidades/articulo.entity';
+import { Etiqueta } from './modulos/articulos/entidades/etiqueta.entity';
+import { Intercambio } from './modulos/intercambios/entidades/intercambio.entity';
+import { Acopio } from './modulos/acopios/entidades/acopio.entity';
+import { Donacion } from './modulos/acopios/entidades/donacion.entity';
+import { Notificacion } from './modulos/notificaciones/entidades/notificacion.entity';
+import { MensajeChat } from './modulos/intercambios/entidades/mensaje-chat.entity';
+import { AutenticacionModule } from './modulos/autenticacion/autenticacion.module';
+import { UsuariosModule } from './modulos/usuarios/usuarios.module';
+import { NotificacionesModule } from './modulos/notificaciones/notificaciones.module';
+import { ArticulosModule } from './modulos/articulos/articulos.module';
+import { IntercambiosModule } from './modulos/intercambios/intercambios.module';
+
+function leerNumero(
+  configuracion: ConfigService,
+  clave: string,
+  predeterminado: number,
+): number {
+  const valor = configuracion.get<string | number>(clave);
+  const numero = Number(valor ?? predeterminado);
+  if (!Number.isFinite(numero)) {
+    throw new Error(`La variable ${clave} debe ser numérica.`);
+  }
+  return numero;
+}
+
+function leerBooleano(configuracion: ConfigService, clave: string): boolean {
+  const valor = configuracion.get<string | boolean>(clave);
+  return valor === true || valor === 'true';
+}
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: obtenerArchivosEntorno(),
-      validationSchema: esquemaEntorno,
+      envFilePath: '.env',
+      validationSchema: esquemaConfiguracion,
       validationOptions: {
         abortEarly: false,
         allowUnknown: true,
       },
     }),
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: crearConfiguracionBd,
+      useFactory: (configuracion: ConfigService) => ({
+        type: 'mysql' as const,
+        host: configuracion.getOrThrow<string>('BD_HOST'),
+        port: leerNumero(configuracion, 'BD_PUERTO', 3306),
+        username: configuracion.getOrThrow<string>('BD_USUARIO'),
+        password: configuracion.getOrThrow<string>('BD_CONTRASENA'),
+        database: configuracion.getOrThrow<string>('BD_NOMBRE'),
+        entities: [
+          Usuario,
+          PerfilUsuario,
+          Articulo,
+          Etiqueta,
+          Intercambio,
+          Acopio,
+          Donacion,
+          Notificacion,
+          MensajeChat,
+        ],
+        migrationsTableName: 'migraciones_typeorm',
+        synchronize:
+          leerBooleano(configuracion, 'BD_SINCRONIZAR') &&
+          configuracion.get<string>('NODE_ENV') !== 'production',
+        logging: leerBooleano(configuracion, 'BD_LOGS'),
+        extra: {
+          connectionLimit: leerNumero(configuracion, 'BD_POOL_LIMITE', 10),
+        },
+      }),
     }),
-    BaseDatosModule,
     ThrottlerModule.forRootAsync({
-      imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configuracion: ConfigService) => [
         {
-          ttl: Number(configuracion.getOrThrow<string>('THROTTLE_TTL_MS')),
-          limit: Number(configuracion.getOrThrow<string>('THROTTLE_LIMITE')),
+          ttl: leerNumero(configuracion, 'THROTTLE_TTL_MS', 60000),
+          limit: leerNumero(configuracion, 'THROTTLE_LIMITE', 60),
         },
       ],
     }),
-    ServeStaticModule.forRoot({
-      rootPath: join(process.cwd(), 'publico'),
-      exclude: ['/api/(.*)', '/documentacion(.*)'],
-    }),
+    UsuariosModule,
+    NotificacionesModule,
+    AutenticacionModule,
+    ArticulosModule,
+    IntercambiosModule,
   ],
   providers: [
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
+    {
+      provide: APP_GUARD,
+      useClass: GuardiaRoles,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: InterceptorHateoas,
+    },
   ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(MiddlewareRegistroPeticiones).forRoutes('*');
-  }
-}
+export class AppModule {}

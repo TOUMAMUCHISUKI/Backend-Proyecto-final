@@ -1,51 +1,51 @@
 import {
   Column,
   CreateDateColumn,
-  DeleteDateColumn,
   Entity,
   JoinColumn,
   JoinTable,
   ManyToMany,
   ManyToOne,
-  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  DeleteDateColumn,
 } from 'typeorm';
 import { EstadoArticulo } from '../../../comun/enumeraciones/estado-articulo.enum';
-import { TipoArticulo } from '../../../comun/enumeraciones/tipo-articulo.enum';
-import { SolicitudIntercambio } from '../../intercambios/entidades/solicitud-intercambio.entity';
 import { Usuario } from '../../usuarios/entidades/usuario.entity';
 import { Etiqueta } from './etiqueta.entity';
+import { Intercambio } from '../../intercambios/entidades/intercambio.entity';
+import { TipoArticulo } from '../../../comun/enumeraciones/tipo-articulo.enum';
 
 @Entity({ name: 'articulos' })
 export class Articulo {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
-  @Column({ type: 'varchar', length: 140 })
+  @Column({ type: 'varchar', length: 150 })
   titulo!: string;
 
   @Column({ type: 'text' })
   descripcion!: string;
 
-  @Column({ type: 'enum', enum: TipoArticulo })
-  tipo!: TipoArticulo;
-
   @Column({
     type: 'enum',
-    enum: EstadoArticulo,
-    default: EstadoArticulo.DISPONIBLE,
+    enum: TipoArticulo,
+    default: TipoArticulo.INTERCAMBIO,
   })
-  estado!: EstadoArticulo;
+  tipo!: TipoArticulo;
 
   @Column({ type: 'varchar', length: 100 })
   barrio!: string;
 
+  @Column({ type: 'enum', enum: EstadoArticulo, default: EstadoArticulo.DISPONIBLE })
+  estado!: EstadoArticulo;
+
   @ManyToOne(() => Usuario, (usuario) => usuario.articulos, {
     nullable: false,
+    onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'dueno_id' })
-  dueno!: Usuario;
+  @JoinColumn({ name: 'usuario_id' })
+  usuario!: Usuario;
 
   @ManyToMany(() => Etiqueta, (etiqueta) => etiqueta.articulos)
   @JoinTable({
@@ -55,11 +55,8 @@ export class Articulo {
   })
   etiquetas!: Etiqueta[];
 
-  @OneToMany(
-    () => SolicitudIntercambio,
-    (solicitud) => solicitud.articulo,
-  )
-  solicitudesIntercambio!: SolicitudIntercambio[];
+  @ManyToMany(() => Intercambio, (intercambio) => intercambio.articulos)
+  intercambios!: Intercambio[];
 
   @CreateDateColumn({ name: 'creado_en', type: 'datetime', precision: 6 })
   creadoEn!: Date;
@@ -67,10 +64,6 @@ export class Articulo {
   @UpdateDateColumn({ name: 'actualizado_en', type: 'datetime', precision: 6 })
   actualizadoEn!: Date;
 
-  @DeleteDateColumn({
-    name: 'eliminado_en',
-    type: 'datetime',
-    precision: 6,
-  })
+  @DeleteDateColumn({ name: 'eliminado_en', nullable: true })
   eliminadoEn!: Date | null;
 }

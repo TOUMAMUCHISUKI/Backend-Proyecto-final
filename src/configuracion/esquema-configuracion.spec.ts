@@ -61,7 +61,7 @@ describe('esquemaConfiguracion', () => {
     expect(resultado.error).toBeDefined();
   });
 
-  it('exige una contraseña no vacía cuando se activa la semilla de administrador', () => {
+  it('exige una contraseña de al menos seis caracteres cuando se activa la semilla', () => {
     const resultado = esquemaConfiguracion.validate({
       ...entornoBase,
       SEMILLA_ADMIN_ACTIVA: true,
@@ -70,23 +70,23 @@ describe('esquemaConfiguracion', () => {
     expect(resultado.error).toBeDefined();
   });
 
-  it('acepta una contraseña simple para la semilla de administrador', () => {
+  it('rechaza una contraseña de administrador menor a seis caracteres', () => {
     const resultado = esquemaConfiguracion.validate({
       ...entornoBase,
       SEMILLA_ADMIN_ACTIVA: true,
-      ADMIN_CONTRASENA: 'clave123',
+      ADMIN_CONTRASENA: 'abc12',
+    });
+
+    expect(resultado.error).toBeDefined();
+  });
+
+  it('acepta una contraseña de al menos seis caracteres para la semilla inicial', () => {
+    const resultado = esquemaConfiguracion.validate({
+      ...entornoBase,
+      SEMILLA_ADMIN_ACTIVA: true,
+      ADMIN_CONTRASENA: 'Clave1',
     });
 
     expect(resultado.error).toBeUndefined();
-  });
-
-  it('rechaza una contraseña vacía cuando se activa la semilla', () => {
-    const resultado = esquemaConfiguracion.validate({
-      ...entornoBase,
-      SEMILLA_ADMIN_ACTIVA: true,
-      ADMIN_CONTRASENA: '',
-    });
-
-    expect(resultado.error).toBeDefined();
   });
 });

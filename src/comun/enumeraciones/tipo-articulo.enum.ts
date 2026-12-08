@@ -1,4 +1,5 @@
 export enum TipoArticulo {
-  TRUEQUE = 'TRUEQUE',
-  DONACION = 'DONACION',
+  INTERCAMBIO = 'intercambio',
+  DONACION = 'donacion',
+  ACOPIO = 'acopio',
 }
