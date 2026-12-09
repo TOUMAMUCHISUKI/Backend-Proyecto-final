@@ -30,7 +30,7 @@ export class NotificacionesService {
     asunto: string,
     plantillaNombre: string,
     variables: Record<string, string | number | null | undefined>,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const directorio = path.resolve(process.cwd(), 'publico', 'correo');
     const contenido = fs.readFileSync(
       path.join(directorio, `${plantillaNombre}.html`),
@@ -45,7 +45,7 @@ export class NotificacionesService {
       this.logger.log(
         `Correo simulado para ${destinatario}: "${asunto}" (${plantillaNombre}.html)`,
       );
-      return;
+      return false;
     }
 
     try {
@@ -62,12 +62,14 @@ export class NotificacionesService {
           },
         ],
       });
+      return true;
     } catch (error) {
       this.logger.warn(
         `No fue posible enviar el correo "${asunto}" a ${destinatario}: ${
           error instanceof Error ? error.message : String(error)
         }`,
       );
+      return false;
     }
   }
 
@@ -119,13 +121,18 @@ export class NotificacionesService {
     barrio: string,
     cantidadKg: number,
     descripcion: string,
-  ): Promise<void> {
-    await this.enviar(destinatario, 'Comprobante de acopio', 'comprobante-acopio', {
-      nombreVecino,
-      nombrePunto,
-      barrio,
-      cantidadKg,
-      descripcion,
-    });
+  ): Promise<boolean> {
+    return this.enviar(
+      destinatario,
+      'Comprobante de acopio',
+      'comprobante-acopio',
+      {
+        nombreVecino,
+        nombrePunto,
+        barrio,
+        cantidadKg,
+        descripcion,
+      },
+    );
   }
 }

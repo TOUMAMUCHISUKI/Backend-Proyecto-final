@@ -4,11 +4,12 @@ import { Articulo } from './entidades/articulo.entity';
 import { Etiqueta } from './entidades/etiqueta.entity';
 import { ArticulosController } from './articulos.controller';
 import { ArticulosService } from './articulos.service';
+import { GuardiaRoles } from '../../comun/guardias/guardia-roles.guard';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Articulo, Etiqueta])],
   controllers: [ArticulosController],
-  providers: [ArticulosService],
+  providers: [ArticulosService, GuardiaRoles],
   exports: [ArticulosService],
 })
 export class ArticulosModule {}

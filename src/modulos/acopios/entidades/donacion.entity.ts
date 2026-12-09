@@ -22,6 +22,15 @@ export class Donacion {
   @Column({ type: 'int', unsigned: true, default: 1 })
   cantidad!: number;
 
+  @Column({
+    name: 'cantidad_kg',
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
+  cantidadKg!: string | null;
+
   @Column({ type: 'enum', enum: EstadoDonacion, default: EstadoDonacion.PENDIENTE })
   estado!: EstadoDonacion;
 
