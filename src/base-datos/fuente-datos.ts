@@ -11,12 +11,7 @@ import { PerfilUsuario } from '../modulos/usuarios/entidades/perfil-usuario.enti
 import { Usuario } from '../modulos/usuarios/entidades/usuario.entity';
 import { validarConfiguracion } from '../configuracion/esquema-configuracion';
 
-config({
-  path: [
-    `.env.${process.env.NODE_ENV || 'development'}`,
-    '.env',
-  ],
-});
+config({ path: '.env' });
 validarConfiguracion();
 
 function variableRequerida(nombre: string): string {

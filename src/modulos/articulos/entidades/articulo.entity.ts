@@ -8,22 +8,34 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  DeleteDateColumn,
 } from 'typeorm';
 import { EstadoArticulo } from '../../../comun/enumeraciones/estado-articulo.enum';
 import { Usuario } from '../../usuarios/entidades/usuario.entity';
 import { Etiqueta } from './etiqueta.entity';
 import { Intercambio } from '../../intercambios/entidades/intercambio.entity';
+import { TipoArticulo } from '../../../comun/enumeraciones/tipo-articulo.enum';
 
 @Entity({ name: 'articulos' })
 export class Articulo {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   @Column({ type: 'varchar', length: 150 })
   titulo!: string;
 
   @Column({ type: 'text' })
   descripcion!: string;
+
+  @Column({
+    type: 'enum',
+    enum: TipoArticulo,
+    default: TipoArticulo.INTERCAMBIO,
+  })
+  tipo!: TipoArticulo;
+
+  @Column({ type: 'varchar', length: 100 })
+  barrio!: string;
 
   @Column({ type: 'enum', enum: EstadoArticulo, default: EstadoArticulo.DISPONIBLE })
   estado!: EstadoArticulo;
@@ -51,4 +63,7 @@ export class Articulo {
 
   @UpdateDateColumn({ name: 'actualizado_en', type: 'datetime', precision: 6 })
   actualizadoEn!: Date;
+
+  @DeleteDateColumn({ name: 'eliminado_en', nullable: true })
+  eliminadoEn!: Date | null;
 }

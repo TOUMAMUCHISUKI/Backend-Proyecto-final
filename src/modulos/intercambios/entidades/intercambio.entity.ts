@@ -8,6 +8,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
 import { EstadoIntercambio } from '../../../comun/enumeraciones/estado-intercambio.enum';
 import { Articulo } from '../../articulos/entidades/articulo.entity';
@@ -15,8 +16,8 @@ import { Usuario } from '../../usuarios/entidades/usuario.entity';
 
 @Entity({ name: 'intercambios' })
 export class Intercambio {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   @Column({ type: 'enum', enum: EstadoIntercambio, default: EstadoIntercambio.PENDIENTE })
   estado!: EstadoIntercambio;
@@ -45,6 +46,10 @@ export class Intercambio {
     inverseJoinColumn: { name: 'articulo_id', referencedColumnName: 'id' },
   })
   articulos!: Articulo[];
+
+  @ManyToOne(() => Articulo, { nullable: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'articulo_id' })
+  articulo!: Articulo | null;
 
   @CreateDateColumn({ name: 'creado_en', type: 'datetime', precision: 6 })
   creadoEn!: Date;

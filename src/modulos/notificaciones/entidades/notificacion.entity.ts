@@ -11,8 +11,8 @@ import { Usuario } from '../../usuarios/entidades/usuario.entity';
 
 @Entity({ name: 'notificaciones' })
 export class Notificacion {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   @Column({ type: 'varchar', length: 120 })
   titulo!: string;

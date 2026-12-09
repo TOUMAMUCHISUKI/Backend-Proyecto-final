@@ -14,6 +14,12 @@ import { Intercambio } from './modulos/intercambios/entidades/intercambio.entity
 import { Acopio } from './modulos/acopios/entidades/acopio.entity';
 import { Donacion } from './modulos/acopios/entidades/donacion.entity';
 import { Notificacion } from './modulos/notificaciones/entidades/notificacion.entity';
+import { MensajeChat } from './modulos/intercambios/entidades/mensaje-chat.entity';
+import { AutenticacionModule } from './modulos/autenticacion/autenticacion.module';
+import { UsuariosModule } from './modulos/usuarios/usuarios.module';
+import { NotificacionesModule } from './modulos/notificaciones/notificaciones.module';
+import { ArticulosModule } from './modulos/articulos/articulos.module';
+import { IntercambiosModule } from './modulos/intercambios/intercambios.module';
 
 function leerNumero(
   configuracion: ConfigService,
@@ -37,10 +43,7 @@ function leerBooleano(configuracion: ConfigService, clave: string): boolean {
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: [
-        `.env.${process.env.NODE_ENV || 'development'}`,
-        '.env',
-      ],
+      envFilePath: '.env',
       validationSchema: esquemaConfiguracion,
       validationOptions: {
         abortEarly: false,
@@ -65,6 +68,7 @@ function leerBooleano(configuracion: ConfigService, clave: string): boolean {
           Acopio,
           Donacion,
           Notificacion,
+          MensajeChat,
         ],
         migrationsTableName: 'migraciones_typeorm',
         synchronize:
@@ -85,6 +89,11 @@ function leerBooleano(configuracion: ConfigService, clave: string): boolean {
         },
       ],
     }),
+    UsuariosModule,
+    NotificacionesModule,
+    AutenticacionModule,
+    ArticulosModule,
+    IntercambiosModule,
   ],
   providers: [
     {

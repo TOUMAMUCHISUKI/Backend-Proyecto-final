@@ -18,8 +18,8 @@ import { PerfilUsuario } from './perfil-usuario.entity';
 @Index('uq_usuarios_correo', ['correo'], { unique: true })
 @Entity({ name: 'usuarios' })
 export class Usuario {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+  @PrimaryGeneratedColumn('increment')
+  id!: number;
 
   @Column({ type: 'varchar', length: 254 })
   correo!: string;

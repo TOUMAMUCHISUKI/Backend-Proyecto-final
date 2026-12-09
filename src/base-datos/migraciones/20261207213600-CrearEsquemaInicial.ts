@@ -9,8 +9,10 @@ import {
 
 const id: TableColumnOptions = {
   name: 'id',
-  type: 'varchar',
-  length: '36',
+  type: 'int',
+  isGenerated: true,
+  generationStrategy: 'increment',
+  unsigned: true,
   isPrimary: true,
   isNullable: false,
 };
@@ -120,13 +122,25 @@ export class CrearEsquemaInicial20261207213600
         'perfiles_usuario',
         [
           id,
-          { name: 'usuario_id', type: 'varchar', length: '36' },
+          { name: 'usuario_id', type: 'int', unsigned: true },
           { name: 'biografia', type: 'text', isNullable: true },
           {
             name: 'foto_url',
             type: 'varchar',
             length: '500',
             isNullable: true,
+          },
+          {
+            name: 'intercambios_exitosos',
+            type: 'int',
+            unsigned: true,
+            default: 0,
+          },
+          {
+            name: 'puntaje_confianza',
+            type: 'int',
+            unsigned: true,
+            default: 0,
           },
         ],
         [indiceUnico('uq_perfiles_usuario_usuario_id', 'usuario_id')],
@@ -164,14 +178,27 @@ export class CrearEsquemaInicial20261207213600
           { name: 'titulo', type: 'varchar', length: '150' },
           { name: 'descripcion', type: 'text' },
           {
+            name: 'tipo',
+            type: 'enum',
+            enum: ['intercambio', 'donacion', 'acopio'],
+            default: "'intercambio'",
+          },
+          { name: 'barrio', type: 'varchar', length: '100' },
+          {
             name: 'estado',
             type: 'enum',
             enum: ['disponible', 'reservado', 'intercambiado', 'donado', 'inactivo'],
             default: "'disponible'",
           },
-          { name: 'usuario_id', type: 'varchar', length: '36' },
+          { name: 'usuario_id', type: 'int', unsigned: true },
           creadoEn,
           actualizadoEn,
+          {
+            name: 'eliminado_en',
+            type: 'datetime',
+            precision: 6,
+            isNullable: true,
+          },
         ],
         [indice('idx_articulos_usuario_id', 'usuario_id')],
         [
@@ -197,8 +224,9 @@ export class CrearEsquemaInicial20261207213600
             default: "'pendiente'",
           },
           { name: 'mensaje_inicial', type: 'text', isNullable: true },
-          { name: 'proponente_id', type: 'varchar', length: '36' },
-          { name: 'receptor_id', type: 'varchar', length: '36' },
+          { name: 'proponente_id', type: 'int', unsigned: true },
+          { name: 'receptor_id', type: 'int', unsigned: true },
+          { name: 'articulo_id', type: 'int', unsigned: true, isNullable: true },
           creadoEn,
           actualizadoEn,
         ],
@@ -217,6 +245,12 @@ export class CrearEsquemaInicial20261207213600
             'fk_intercambios_receptor',
             'receptor_id',
             'usuarios',
+            'CASCADE',
+          ),
+          crearClaveForanea(
+            'fk_intercambios_articulo',
+            'articulo_id',
+            'articulos',
             'CASCADE',
           ),
         ],
@@ -266,11 +300,11 @@ export class CrearEsquemaInicial20261207213600
           },
           {
             name: 'usuario_id',
-            type: 'varchar',
-            length: '36',
+            type: 'int',
+            unsigned: true,
             isNullable: true,
           },
-          { name: 'acopio_id', type: 'varchar', length: '36' },
+          { name: 'acopio_id', type: 'int', unsigned: true },
           creadoEn,
           actualizadoEn,
         ],
@@ -309,7 +343,7 @@ export class CrearEsquemaInicial20261207213600
             default: "'sistema'",
           },
           { name: 'leida', type: 'boolean', default: false },
-          { name: 'usuario_id', type: 'varchar', length: '36' },
+          { name: 'usuario_id', type: 'int', unsigned: true },
           creadoEn,
         ],
         [indice('idx_notificaciones_usuario_id', 'usuario_id')],
@@ -330,14 +364,14 @@ export class CrearEsquemaInicial20261207213600
         [
           {
             name: 'articulo_id',
-            type: 'varchar',
-            length: '36',
+            type: 'int',
+            unsigned: true,
             isPrimary: true,
           },
           {
             name: 'etiqueta_id',
-            type: 'varchar',
-            length: '36',
+            type: 'int',
+            unsigned: true,
             isPrimary: true,
           },
         ],
@@ -374,14 +408,14 @@ export class CrearEsquemaInicial20261207213600
         [
           {
             name: 'intercambio_id',
-            type: 'varchar',
-            length: '36',
+            type: 'int',
+            unsigned: true,
             isPrimary: true,
           },
           {
             name: 'articulo_id',
-            type: 'varchar',
-            length: '36',
+            type: 'int',
+            unsigned: true,
             isPrimary: true,
           },
         ],
@@ -411,9 +445,41 @@ export class CrearEsquemaInicial20261207213600
         ],
       ),
     );
+
+    await queryRunner.createTable(
+      crearTabla(
+        'mensajes_chat',
+        [
+          id,
+          { name: 'intercambio_id', type: 'int', unsigned: true },
+          { name: 'usuario_id', type: 'int', unsigned: true },
+          { name: 'contenido', type: 'text' },
+          creadoEn,
+        ],
+        [
+          indice('idx_mensajes_chat_intercambio_id', 'intercambio_id'),
+          indice('idx_mensajes_chat_usuario_id', 'usuario_id'),
+        ],
+        [
+          crearClaveForanea(
+            'fk_mensajes_chat_intercambio',
+            'intercambio_id',
+            'intercambios',
+            'CASCADE',
+          ),
+          crearClaveForanea(
+            'fk_mensajes_chat_usuario',
+            'usuario_id',
+            'usuarios',
+            'CASCADE',
+          ),
+        ],
+      ),
+    );
   }
 
   async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.dropTable('mensajes_chat');
     await queryRunner.dropTable('intercambios_articulos');
     await queryRunner.dropTable('articulos_etiquetas');
     await queryRunner.dropTable('notificaciones');

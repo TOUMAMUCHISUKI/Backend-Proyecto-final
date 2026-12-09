@@ -58,6 +58,16 @@ async function bootstrap(): Promise<void> {
     'documentacion',
     app,
     SwaggerModule.createDocument(app, documento),
+    {
+      swaggerOptions: {
+        tagsSorter: 'alpha',
+        operationsSorter: 'method',
+        docExpansion: 'none',
+        displayRequestDuration: true,
+        persistAuthorization: true,
+      },
+      customSiteTitle: 'EcoTrueque Mocoa - Documentación API',
+    },
   );
 
   await app.listen(puerto);
