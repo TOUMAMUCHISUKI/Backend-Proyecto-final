@@ -1,4 +1,5 @@
 import { config } from 'dotenv';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DataSource } from 'typeorm';
 import { Acopio } from '../modulos/acopios/entidades/acopio.entity';
@@ -11,7 +12,12 @@ import { PerfilUsuario } from '../modulos/usuarios/entidades/perfil-usuario.enti
 import { Usuario } from '../modulos/usuarios/entidades/usuario.entity';
 import { validarConfiguracion } from '../configuracion/esquema-configuracion';
 
-config({ path: '.env' });
+config({
+  path:
+    process.env.NODE_ENV === 'test'
+      ? (process.env.TEST_ENV_FILE ?? '.env.test')
+      : '.env',
+});
 validarConfiguracion();
 
 function variableRequerida(nombre: string): string {
@@ -27,9 +33,19 @@ if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
   throw new Error('BD_PUERTO debe ser un puerto válido.');
 }
 
+const host = variableRequerida('BD_HOST');
+const caTls =
+  process.env.NODE_ENV === 'test' ? process.env.BD_TLS_CA : undefined;
+
+if (caTls && host !== 'localhost') {
+  throw new Error(
+    'BD_HOST debe ser localhost al validar la identidad TLS de pruebas.',
+  );
+}
+
 const fuenteDatos = new DataSource({
   type: 'mysql',
-  host: variableRequerida('BD_HOST'),
+  host,
   port: puerto,
   username: variableRequerida('BD_USUARIO'),
   password: process.env.BD_CONTRASENA || '',
@@ -46,8 +62,17 @@ const fuenteDatos = new DataSource({
   ],
   migrations: [join(__dirname, 'migraciones', '*{.ts,.js}')],
   migrationsTableName: 'migraciones_typeorm',
+  migrationsRun: false,
+  dropSchema: false,
   synchronize: false,
   logging: process.env.BD_LOGS === 'true',
+  ssl: caTls
+    ? {
+        ca: readFileSync(caTls),
+        rejectUnauthorized: true,
+        verifyIdentity: true,
+      }
+    : undefined,
   extra: {
     connectionLimit: Number(process.env.BD_POOL_LIMITE || 10),
   },

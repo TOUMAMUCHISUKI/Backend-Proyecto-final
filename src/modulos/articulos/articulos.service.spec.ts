@@ -57,4 +57,45 @@ describe('ArticulosService', () => {
       ForbiddenException,
     );
   });
+
+  it('emite el evento de barrio solo después de guardar el artículo', async () => {
+    const creado = {
+      id: 17,
+      titulo: 'Canasta',
+      barrio: 'Olímpico',
+      tipo: 'intercambio',
+    };
+    const articulos = {
+      create: jest.fn().mockReturnValue(creado),
+      save: jest.fn().mockResolvedValue(creado),
+    };
+    const tiempoReal = {
+      notificarNuevoArticuloBarrio: jest.fn(),
+    };
+    const servicio = new ArticulosService(
+      articulos as never,
+      {} as never,
+      tiempoReal as never,
+    );
+
+    await expect(
+      servicio.crear(
+        3,
+        {
+          titulo: 'Canasta',
+          descripcion: 'En buen estado',
+          tipo: 'intercambio',
+          barrio: 'Olímpico',
+        } as never,
+      ),
+    ).resolves.toBe(creado);
+
+    expect(tiempoReal.notificarNuevoArticuloBarrio).toHaveBeenCalledWith(
+      'Olímpico',
+      creado,
+    );
+    expect(articulos.save.mock.invocationCallOrder[0]).toBeLessThan(
+      tiempoReal.notificarNuevoArticuloBarrio.mock.invocationCallOrder[0],
+    );
+  });
 });

@@ -5,12 +5,26 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import * as os from 'node:os';
-import { AppModule } from './app.module';
+import { resolve } from 'node:path';
 import { FiltroExcepcionesGlobales } from './comun/filtros/filtro-excepciones-globales.filter';
+import {
+  cargarEntornoPrivadoPruebas,
+  verificarBasePruebasAntesDeArranque,
+} from './base-datos/arranque-pruebas.util';
 
 async function bootstrap(): Promise<void> {
+  if (process.env.NODE_ENV === 'test') {
+    cargarEntornoPrivadoPruebas();
+    await verificarBasePruebasAntesDeArranque(process.env, async () => {
+      const { default: fuenteDatos } = await import('./base-datos/fuente-datos');
+      return fuenteDatos;
+    });
+  }
+
+  const { AppModule } = await import('./app.module');
   const app = await NestFactory.create(AppModule);
   const configuracion = app.get(ConfigService);
+  const entorno = configuracion.getOrThrow<string>('NODE_ENV');
   const puerto = Number(configuracion.getOrThrow<string>('PUERTO'));
   if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
     throw new Error('PUERTO debe ser un puerto válido.');
@@ -31,6 +45,26 @@ async function bootstrap(): Promise<void> {
       siguiente();
     },
   );
+  app.use(
+    '/consola-ws.html',
+    (_solicitud: Request, respuesta: Response, siguiente: NextFunction) => {
+      respuesta.removeHeader('Content-Security-Policy');
+      siguiente();
+    },
+  );
+  app.getHttpAdapter()
+    .getInstance()
+    .get(
+      '/consola-ws.html',
+      (_solicitud: Request, respuesta: Response, siguiente: NextFunction) => {
+        respuesta.sendFile(
+          resolve(process.cwd(), 'publico', 'consola-ws.html'),
+          (error?: Error) => {
+            if (error) siguiente(error);
+          },
+        );
+      },
+    );
   app.enableCors({
     origin: origenesCors,
     credentials: true,
@@ -70,12 +104,16 @@ async function bootstrap(): Promise<void> {
     },
   );
 
-  await app.listen(puerto);
+  if (entorno === 'test') {
+    await app.listen(puerto, '127.0.0.1');
+  } else {
+    await app.listen(puerto);
+  }
 
   console.info(`
 ============================================================
  EcoTrueque Mocoa API
- Entorno: ${configuracion.getOrThrow<string>('NODE_ENV')}
+ Entorno: ${entorno}
  URL: ${await app.getUrl()}
  Documentacion: ${await app.getUrl()}/documentacion
  Sistema: ${os.type()} ${os.release()} ${os.arch()}

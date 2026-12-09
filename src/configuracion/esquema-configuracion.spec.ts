@@ -41,6 +41,27 @@ describe('esquemaConfiguracion', () => {
     expect(resultado.error).toBeUndefined();
   });
 
+  it('permite configurar la CA TLS solo en el entorno de pruebas', () => {
+    const resultado = esquemaConfiguracion.validate({
+      ...entornoBase,
+      BD_TLS_CA: '/ruta/privada/ca.pem',
+      SEMILLA_ADMIN_ACTIVA: false,
+    });
+
+    expect(resultado.error).toBeUndefined();
+  });
+
+  it('rechaza configurar la CA TLS fuera del entorno de pruebas', () => {
+    const resultado = esquemaConfiguracion.validate({
+      ...entornoBase,
+      NODE_ENV: 'development',
+      BD_TLS_CA: '/ruta/privada/ca.pem',
+      SEMILLA_ADMIN_ACTIVA: false,
+    });
+
+    expect(resultado.error).toBeDefined();
+  });
+
   it('rechaza CORS con comodín', () => {
     const resultado = esquemaConfiguracion.validate({
       ...entornoBase,

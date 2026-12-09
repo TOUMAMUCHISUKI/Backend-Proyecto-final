@@ -2,7 +2,11 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Inject,
+  Logger,
   NotFoundException,
+  Optional,
+  forwardRef,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, QueryRunner } from 'typeorm';
@@ -16,13 +20,19 @@ import { Intercambio } from './entidades/intercambio.entity';
 import { CrearIntercambioDto } from './dtos/crear-intercambio.dto';
 import { FiltrarIntercambiosDto } from './dtos/filtrar-intercambios.dto';
 import { IntercambiosRepository } from './repositorios/intercambios.repository';
+import { TiempoRealGateway } from '../tiempo-real/tiempo-real.gateway';
 
 @Injectable()
 export class IntercambiosService {
+  private readonly logger = new Logger(IntercambiosService.name);
+
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly repositorio: IntercambiosRepository,
     private readonly notificaciones: NotificacionesService,
+    @Optional()
+    @Inject(forwardRef(() => TiempoRealGateway))
+    private readonly tiempoReal?: TiempoRealGateway,
   ) {}
 
   async solicitar(solicitanteId: number, dto: CrearIntercambioDto) {
@@ -79,6 +89,18 @@ export class IntercambiosService {
     return queryRunner;
   }
 
+  private notificarCambioEstado(intercambio: Intercambio): void {
+    try {
+      this.tiempoReal?.notificarCambioEstadoIntercambio(intercambio.id, {
+        estado: intercambio.estado,
+      });
+    } catch {
+      this.logger.warn(
+        `No fue posible emitir el cambio de estado del intercambio ${intercambio.id}.`,
+      );
+    }
+  }
+
   async aceptar(intercambioId: number, duenoId: number) {
     const queryRunner = await this.iniciarQueryRunner();
     try {
@@ -114,6 +136,7 @@ export class IntercambiosService {
         .andWhere('estado = :pendiente', { pendiente: EstadoIntercambio.PENDIENTE })
         .execute();
       await queryRunner.commitTransaction();
+      this.notificarCambioEstado(intercambio);
       await this.notificaciones.enviarIntercambioAceptado(
         intercambio.proponente.correo,
         intercambio.proponente.nombre,
@@ -166,6 +189,7 @@ export class IntercambiosService {
           .execute();
       }
       await queryRunner.commitTransaction();
+      this.notificarCambioEstado(intercambio);
       return intercambio;
     } catch (error) {
       await queryRunner.rollbackTransaction();
@@ -208,6 +232,7 @@ export class IntercambiosService {
       intercambio.estado = EstadoIntercambio.CANCELADO;
       await queryRunner.manager.save(intercambio);
       await queryRunner.commitTransaction();
+      this.notificarCambioEstado(intercambio);
       return intercambio;
     } catch (error) {
       await queryRunner.rollbackTransaction();

@@ -10,6 +10,7 @@ import { RolUsuario } from '../../comun/enumeraciones/rol-usuario.enum';
 import { EstadoDonacion } from '../../comun/enumeraciones/estado-donacion.enum';
 import { CapacidadAcopioExcedidaException } from '../../comun/excepciones/capacidad-acopio-excedida.exception';
 import { NotificacionesService } from '../notificaciones/notificaciones.service';
+import { TiempoRealGateway } from '../tiempo-real/tiempo-real.gateway';
 import { Usuario } from '../usuarios/entidades/usuario.entity';
 import { ActualizarPuntoAcopioDto } from './dtos/actualizar-punto-acopio.dto';
 import { CrearPuntoAcopioDto } from './dtos/crear-punto-acopio.dto';
@@ -27,6 +28,12 @@ describe('AcopiosService', () => {
   let dataSource: DataSource;
   let notificaciones: jest.Mocked<
     Pick<NotificacionesService, 'enviarComprobanteAcopio'>
+  >;
+  let tiempoReal: jest.Mocked<
+    Pick<
+      TiempoRealGateway,
+      'difundirNuevaJornadaAcopio' | 'difundirActualizacionAcopio'
+    >
   >;
 
   function crearPunto(
@@ -116,7 +123,16 @@ describe('AcopiosService', () => {
     notificaciones = {
       enviarComprobanteAcopio: jest.fn().mockResolvedValue(true),
     };
-    servicio = new AcopiosService(acopios, dataSource, notificaciones);
+    tiempoReal = {
+      difundirNuevaJornadaAcopio: jest.fn(),
+      difundirActualizacionAcopio: jest.fn(),
+    };
+    servicio = new AcopiosService(
+      acopios,
+      dataSource,
+      notificaciones,
+      tiempoReal,
+    );
   });
 
   afterEach(() => {
@@ -241,6 +257,39 @@ describe('AcopiosService', () => {
         acumuladoKg: '0.00',
         activo: true,
       }),
+    );
+    expect(tiempoReal.difundirNuevaJornadaAcopio).toHaveBeenCalledWith(
+      puntoCreado,
+    );
+    expect(acopios.save.mock.invocationCallOrder[0]).toBeLessThan(
+      tiempoReal.difundirNuevaJornadaAcopio.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('conserva el punto guardado si falla su difusión WebSocket', async () => {
+    const puntoCreado = crearPunto({ id: 21 });
+    acopios.create.mockReturnValue(puntoCreado);
+    acopios.save.mockResolvedValue(puntoCreado);
+    tiempoReal.difundirNuevaJornadaAcopio.mockImplementation(() => {
+      throw new Error('gateway apagado');
+    });
+    const advertencia = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation();
+
+    await expect(
+      servicio.crearPunto(14, {
+        nombre: 'Punto Nuevo',
+        barrio: 'Centro',
+        direccionReferencia: 'Parque',
+        tipoMaterial: 'Vidrio',
+        capacidadMaximaKg: 30,
+      }),
+    ).resolves.toBe(puntoCreado);
+
+    expect(acopios.save).toHaveBeenCalledTimes(1);
+    expect(advertencia).toHaveBeenCalledWith(
+      expect.stringContaining('punto de acopio 21'),
     );
   });
 
@@ -423,6 +472,14 @@ describe('AcopiosService', () => {
     expect(queryRunner.runner.commitTransaction).toHaveBeenCalled();
     expect(queryRunner.runner.rollbackTransaction).not.toHaveBeenCalled();
     expect(queryRunner.runner.release).toHaveBeenCalled();
+    expect(tiempoReal.difundirActualizacionAcopio).toHaveBeenCalledWith({
+      puntoId: 1,
+      kilogramosAcumulados: 10.35,
+      porcentajeOcupacion: 51.75,
+    });
+    expect(queryRunner.runner.commitTransaction.mock.invocationCallOrder[0]).toBeLessThan(
+      tiempoReal.difundirActualizacionAcopio.mock.invocationCallOrder[0],
+    );
     expect(
       notificaciones.enviarComprobanteAcopio.mock.invocationCallOrder[0],
     ).toBeGreaterThan(
@@ -459,6 +516,7 @@ describe('AcopiosService', () => {
     expect(queryRunner.runner.rollbackTransaction).toHaveBeenCalled();
     expect(queryRunner.runner.release).toHaveBeenCalled();
     expect(notificaciones.enviarComprobanteAcopio).not.toHaveBeenCalled();
+    expect(tiempoReal.difundirActualizacionAcopio).not.toHaveBeenCalled();
   });
 
   it('revierte y no notifica cuando la jornada está cerrada', async () => {
@@ -529,6 +587,39 @@ describe('AcopiosService', () => {
     expect(queryRunner.runner.release).toHaveBeenCalled();
     expect(advertencia).toHaveBeenCalledWith(
       expect.stringContaining('No debe repetirse el aporte'),
+    );
+  });
+
+  it('no revierte ni falla un aporte confirmado si falla el broadcast', async () => {
+    const queryRunner = crearQueryRunner(crearPunto());
+    jest
+      .spyOn(dataSource, 'createQueryRunner')
+      .mockReturnValue(queryRunner.runner as unknown as QueryRunner);
+    jest.spyOn(dataSource, 'getRepository').mockReturnValue({
+      findOne: jest.fn().mockResolvedValue({
+        id: 22,
+        correo: 'vecino@example.org',
+        nombre: 'Vecino',
+      }),
+    } as never);
+    tiempoReal.difundirActualizacionAcopio.mockImplementation(() => {
+      throw new Error('gateway apagado');
+    });
+    const advertencia = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation();
+
+    await expect(
+      servicio.registrarAporte(1, 22, {
+        cantidadKg: 0.5,
+        descripcion: 'Botellas limpias',
+      }),
+    ).resolves.toMatchObject({ comprobanteEnviado: true });
+
+    expect(queryRunner.runner.commitTransaction).toHaveBeenCalled();
+    expect(queryRunner.runner.rollbackTransaction).not.toHaveBeenCalled();
+    expect(advertencia).toHaveBeenCalledWith(
+      expect.stringContaining('quedó confirmado'),
     );
   });
 });

@@ -65,19 +65,31 @@ describe('SistemaService', () => {
     expect(resultado.estadoBaseDatos).toBe('desconectada');
   });
 
-  it('documenta el contrato WebSocket sin declarar funcional la Fase 6', () => {
+  it('documenta implementacion y alcance de verificacion local del contrato WebSocket', () => {
     const catalogo = servicio.obtenerCatalogoTiempoReal();
 
     expect(catalogo.namespace).toBe('/tiempo-real');
     expect(catalogo.autenticacion).toMatchObject({ obligatoria: true });
     expect(catalogo.salas).toHaveLength(2);
     expect(catalogo.eventos.clienteHaciaServidor).toHaveLength(3);
-    expect(catalogo.eventos.servidorHaciaCliente).toHaveLength(8);
+    expect(catalogo.eventos.servidorHaciaCliente).toHaveLength(9);
+    expect(
+      catalogo.eventos.servidorHaciaCliente.map((evento) => evento.nombre),
+    ).toContain('error_mensaje');
     expect(catalogo.consola).toMatchObject({
       url: '/consola-ws.html',
-      estado: 'pendiente',
+      estado: 'implementada',
+      verificacionHttp: 'aprobada_en_test_local',
     });
-    expect(catalogo.estadoImplementacion).toContain('Fase 6');
+    expect(catalogo.gateway).toMatchObject({
+      namespace: '/tiempo-real',
+      estado: 'implementado',
+      verificacionIntegracion: 'aprobada_en_test_local',
+    });
+    expect(catalogo.estadoImplementacion).toContain('ecotrueque_test');
+    expect(catalogo.estadoImplementacion).toContain(
+      'no acredita Railway ni producción',
+    );
   });
 
   it('agrega consultas QueryBuilder por categoría sin duplicar filas por joins múltiples', async () => {
