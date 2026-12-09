@@ -4,7 +4,6 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Module } from '@nestjs/common';
 import { esquemaConfiguracion } from './configuracion/esquema-configuracion';
-import { GuardiaRoles } from './comun/guardias/guardia-roles.guard';
 import { InterceptorHateoas } from './comun/interceptores/interceptor-hateoas.interceptor';
 import { Usuario } from './modulos/usuarios/entidades/usuario.entity';
 import { PerfilUsuario } from './modulos/usuarios/entidades/perfil-usuario.entity';
@@ -20,6 +19,8 @@ import { UsuariosModule } from './modulos/usuarios/usuarios.module';
 import { NotificacionesModule } from './modulos/notificaciones/notificaciones.module';
 import { ArticulosModule } from './modulos/articulos/articulos.module';
 import { IntercambiosModule } from './modulos/intercambios/intercambios.module';
+import { AcopiosModule } from './modulos/acopios/acopios.module';
+import { SistemaModule } from './modulos/sistema/sistema.module';
 
 function leerNumero(
   configuracion: ConfigService,
@@ -94,15 +95,13 @@ function leerBooleano(configuracion: ConfigService, clave: string): boolean {
     AutenticacionModule,
     ArticulosModule,
     IntercambiosModule,
+    AcopiosModule,
+    SistemaModule,
   ],
   providers: [
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: GuardiaRoles,
     },
     {
       provide: APP_INTERCEPTOR,
