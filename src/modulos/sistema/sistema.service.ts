@@ -258,6 +258,12 @@ export class SistemaService {
           ejemplo: 'intercambio:1',
         },
         {
+          nombre: 'usuario:{id}',
+          descripcion:
+            'Sala privada asignada automáticamente al JWT autenticado para notificaciones de su propia cuenta.',
+          ejemplo: 'usuario:2',
+        },
+        {
           nombre: 'barrio:{slug}',
           descripcion: 'Sala agrupada por el slug normalizado del barrio.',
           ejemplo: 'barrio:olimpico',
@@ -322,7 +328,19 @@ export class SistemaService {
               mensajeId: 5,
               intercambioId: 1,
               usuarioId: 2,
+              nombre: 'Vecino',
               contenido: 'Hola',
+              marcaTiempo: '2026-01-01T12:00:00.000Z',
+            },
+          },
+          {
+            nombre: 'notificacion_correo',
+            descripcion:
+              'Informa únicamente al destinatario conectado si se envió un correo relacionado con su intercambio o aporte. No incluye el contenido ni la dirección del correo.',
+            payloadEjemplo: {
+              tipo: 'solicitud_intercambio',
+              referenciaId: 7,
+              enviado: true,
               marcaTiempo: '2026-01-01T12:00:00.000Z',
             },
           },

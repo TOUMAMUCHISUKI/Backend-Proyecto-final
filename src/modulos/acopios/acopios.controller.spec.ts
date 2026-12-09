@@ -18,6 +18,7 @@ describe('AcopiosController guards (Nest test application)', () => {
   const secreto = 'secreto-prueba-acopios-32-caracteres';
   const puntoDto = {
     nombre: 'Punto Centro',
+    descripcion: 'Recepción de materiales reciclables.',
     barrio: 'Centro',
     direccionReferencia: 'Parque principal',
     tipoMaterial: 'Plástico',

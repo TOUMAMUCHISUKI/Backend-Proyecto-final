@@ -89,6 +89,19 @@
       .nombre-evento { color: #f2f7f3; font-weight: 750; }
       .feed-datos { grid-column: 2; margin: 0; color: #c1d2c7; white-space: pre-wrap; overflow-wrap: anywhere; }
       .feed-vacio { padding: 1.4rem .8rem; color: #a9cbb6; text-align: center; font: .84rem/1.5 system-ui, sans-serif; }
+      .acciones-token { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; }
+      .estado-login { min-height: 1.3rem; margin: .55rem 0 0; color: var(--suave); font-size: .82rem; }
+      .pestanas { display: flex; flex-wrap: wrap; gap: .5rem; border-bottom: 1px solid var(--borde); }
+      .pestana { min-height: 40px; margin-bottom: -1px; border: 1px solid transparent; border-bottom-color: var(--borde); border-radius: 8px 8px 0 0; background: transparent; color: var(--suave); }
+      .pestana:hover:not(:disabled) { transform: none; background: #edf4ef; color: var(--selva); }
+      .pestana[aria-selected="true"] { border-color: var(--borde); border-bottom-color: #fff; background: #fff; color: var(--selva); }
+      .lista-mensajes { display: grid; max-height: 52vh; min-height: 220px; gap: .65rem; overflow: auto; margin: 0; padding: .25rem; list-style: none; }
+      .mensaje-chat { padding: .8rem .9rem; border: 1px solid var(--borde); border-radius: 10px; background: #f8faf8; }
+      .mensaje-chat.propio { border-color: #c9e2d0; background: #f0f8f2; }
+      .mensaje-chat header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; color: var(--suave); font-size: .76rem; }
+      .mensaje-chat strong { color: var(--selva); }
+      .mensaje-chat p { margin: .45rem 0 0; color: var(--tinta); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .mensajes-vacio { padding: 1.5rem .8rem; color: var(--suave); text-align: center; }
       footer { padding: 0 1rem 1.6rem; color: #718078; font-size: .75rem; text-align: center; }
       @media (max-width: 700px) {
         .hero-inner, main { width: min(100% - 1rem, 1120px); }
@@ -99,6 +112,8 @@
         .feed li { grid-template-columns: 1fr; gap: .28rem; }
         .feed-datos { grid-column: 1; }
         .feed { min-height: 230px; }
+        .acciones-token > button { flex: 1 1 auto; }
+        .lista-mensajes { max-height: 55vh; }
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -136,14 +151,18 @@
         </div>
         <div class="fila" style="margin-top:.9rem">
           <label>JWT de acceso
-            <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí el tokenAcceso">
+            <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Se completará al iniciar sesión">
           </label>
-          <button id="conectar">Conectar</button>
-          <button id="sin-token" class="peligro">Probar rechazo sin token</button>
-          <button id="desconectar" class="secundario" disabled>Desconectar</button>
+          <div class="acciones-token">
+            <button id="mostrar-token" type="button" class="secundario" aria-pressed="false">Mostrar token</button>
+            <button id="copiar-token" type="button" class="secundario">Copiar token</button>
+            <button id="conectar" type="button">Conectar</button>
+            <button id="sin-token" type="button" class="peligro">Probar rechazo sin token</button>
+            <button id="desconectar" type="button" class="secundario" disabled>Desconectar</button>
+          </div>
         </div>
-        <details>
-          <summary>Iniciar sesión y obtener JWT desde esta consola</summary>
+        <details open>
+          <summary>Iniciar sesión desde esta consola</summary>
           <div class="fila detalles-login">
             <label>Correo
               <input id="correo" type="email" autocomplete="username">
@@ -151,9 +170,11 @@
             <label>Contraseña
               <input id="contrasena" type="password" autocomplete="current-password">
             </label>
-            <button id="iniciar-sesion" class="secundario">Obtener JWT</button>
+            <button id="mostrar-contrasena" type="button" class="secundario" aria-pressed="false">Mostrar contraseña</button>
+            <button id="iniciar-sesion" type="button">Iniciar sesión y conectar</button>
           </div>
-          <p class="ayuda">Credenciales y JWT permanecen solo en la memoria de esta pestaña; no se guardan en almacenamiento persistente.</p>
+          <p id="estado-login" class="estado-login" role="status" aria-live="polite"></p>
+          <p class="ayuda">Las credenciales y el JWT permanecen solo en la memoria de esta pestaña; no se guardan en almacenamiento persistente.</p>
         </details>
       </section>
 
@@ -197,7 +218,26 @@
         </section>
       </div>
 
-      <section class="panel" aria-labelledby="titulo-eventos">
+      <div class="pestanas" role="tablist" aria-label="Panel de conversación y actividad">
+        <button id="tab-mensajes" class="pestana" type="button" role="tab" aria-selected="false" aria-controls="panel-mensajes" tabindex="-1">Mensajes del intercambio</button>
+        <button id="tab-eventos" class="pestana" type="button" role="tab" aria-selected="true" aria-controls="panel-eventos">Actividad y notificaciones</button>
+      </div>
+
+      <section id="panel-mensajes" class="panel" role="tabpanel" aria-labelledby="tab-mensajes" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2>Conversación del intercambio</h2>
+            <p>El historial se carga desde la API y los mensajes nuevos llegan en tiempo real a los participantes conectados a esta sala.</p>
+          </div>
+          <button id="actualizar-mensajes" class="secundario" type="button">Actualizar historial</button>
+        </div>
+        <p id="estado-mensajes" class="estado-login" role="status" aria-live="polite">Conéctate y únete a un intercambio para cargar sus mensajes.</p>
+        <ol id="lista-mensajes" class="lista-mensajes" aria-live="polite" aria-relevant="additions">
+          <li class="mensajes-vacio">Todavía no hay mensajes para mostrar.</li>
+        </ol>
+      </section>
+
+      <section id="panel-eventos" class="panel" role="tabpanel" aria-labelledby="tab-eventos">
         <div class="panel-heading">
           <div>
             <h2 id="titulo-eventos"><span class="numero-seccion">04</span>Registro del flujo</h2>
@@ -257,14 +297,148 @@
           'error_sala',
           'error_mensaje',
           'nuevo_mensaje',
+          'notificacion_correo',
           'estado_intercambio_actualizado',
           'nuevo_articulo_barrio',
           'nueva_jornada_acopio',
           'acopio_actualizado',
         ];
         const contadores = { out: 0, in: 0, ack: 0, error: 0 };
+        const mensajesPorId = new Map();
         let socket = null;
+        let intercambioActivo = null;
+        let solicitudHistorial = 0;
         $('endpoint-ws').textContent = `${window.location.origin}/tiempo-real`;
+
+        function cambiarPestana(nombre) {
+          const mensajesActivos = nombre === 'mensajes';
+          $('tab-mensajes').setAttribute('aria-selected', String(mensajesActivos));
+          $('tab-eventos').setAttribute('aria-selected', String(!mensajesActivos));
+          $('tab-mensajes').tabIndex = mensajesActivos ? 0 : -1;
+          $('tab-eventos').tabIndex = mensajesActivos ? -1 : 0;
+          $('panel-mensajes').hidden = !mensajesActivos;
+          $('panel-eventos').hidden = mensajesActivos;
+        }
+
+        function mostrarMensajes() {
+          const contenedor = $('lista-mensajes');
+          const mensajes = [...mensajesPorId.values()].sort((a, b) => {
+            const diferencia = Date.parse(a.marcaTiempo) - Date.parse(b.marcaTiempo);
+            return Number.isNaN(diferencia) || diferencia === 0
+              ? a.id.localeCompare(b.id, undefined, { numeric: true })
+              : diferencia;
+          });
+          contenedor.replaceChildren();
+
+          if (mensajes.length === 0) {
+            const vacio = document.createElement('li');
+            vacio.className = 'mensajes-vacio';
+            vacio.textContent = 'Todavía no hay mensajes para este intercambio.';
+            contenedor.append(vacio);
+            return;
+          }
+
+          mensajes.slice(-200).forEach((mensaje) => {
+            const fila = document.createElement('li');
+            fila.className = 'mensaje-chat';
+            const encabezado = document.createElement('header');
+            const autor = document.createElement('strong');
+            autor.textContent = mensaje.nombre || `Usuario ${mensaje.usuarioId}`;
+            const fecha = document.createElement('time');
+            fecha.dateTime = mensaje.marcaTiempo;
+            const instante = new Date(mensaje.marcaTiempo);
+            fecha.textContent = Number.isNaN(instante.getTime())
+              ? ''
+              : instante.toLocaleString();
+            encabezado.append(autor, fecha);
+
+            const contenido = document.createElement('p');
+            contenido.textContent = mensaje.contenido;
+            fila.append(encabezado, contenido);
+            contenedor.append(fila);
+          });
+          contenedor.scrollTop = contenedor.scrollHeight;
+        }
+
+        function agregarMensaje(datos) {
+          if (
+            !datos ||
+            typeof datos !== 'object' ||
+            !Number.isSafeInteger(datos.mensajeId ?? datos.id) ||
+            typeof datos.contenido !== 'string'
+          ) {
+            return;
+          }
+          const identificador = String(datos.mensajeId ?? datos.id);
+          const usuario = datos.usuario && typeof datos.usuario === 'object'
+            ? datos.usuario
+            : {};
+          const marcaTiempo =
+            datos.marcaTiempo ?? datos.creadoEn ?? new Date().toISOString();
+          mensajesPorId.set(identificador, {
+            id: identificador,
+            usuarioId: datos.usuarioId ?? usuario.id ?? 'desconocido',
+            nombre: datos.nombre ?? usuario.nombre,
+            contenido: datos.contenido,
+            marcaTiempo:
+              typeof marcaTiempo === 'string'
+                ? marcaTiempo
+                : new Date(marcaTiempo).toISOString(),
+          });
+          mostrarMensajes();
+        }
+
+        async function cargarHistorial() {
+          const token = $('token').value.trim();
+          const intercambioId = Number($('intercambio-id').value);
+          if (!token || !Number.isSafeInteger(intercambioId) || intercambioId < 1) {
+            $('estado-mensajes').textContent =
+              'Inicia sesión y escribe un ID de intercambio válido.';
+            return;
+          }
+
+          const solicitud = ++solicitudHistorial;
+          $('estado-mensajes').textContent = 'Cargando historial…';
+          try {
+            const respuesta = await fetch(
+              `/api/v1/intercambios/${intercambioId}/mensajes`,
+              { headers: { Authorization: `Bearer ${token}` } },
+            );
+            const resultado = await respuesta.json();
+            if (!respuesta.ok) {
+              const detalle = Array.isArray(resultado.mensaje)
+                ? resultado.mensaje.join(', ')
+                : resultado.mensaje;
+              throw new Error(
+                detalle || 'No se pudo cargar el historial del intercambio.',
+              );
+            }
+            if (
+              solicitud !== solicitudHistorial ||
+              intercambioId !== intercambioActivo
+            ) {
+              return;
+            }
+
+            const mensajes = Array.isArray(resultado)
+              ? resultado
+              : Array.isArray(resultado.elementos)
+                ? resultado.elementos
+                : Array.isArray(resultado.datos)
+                  ? resultado.datos
+                  : [];
+            mensajes.forEach(agregarMensaje);
+            $('estado-mensajes').textContent =
+              `Historial actualizado: ${mensajes.length} mensaje(s). Los mensajes nuevos aparecerán en tiempo real.`;
+          } catch (error) {
+            if (solicitud === solicitudHistorial) {
+              $('estado-mensajes').textContent =
+                error instanceof Error
+                  ? error.message
+                  : 'No se pudo cargar el historial.';
+            }
+          }
+        }
 
         function actualizarContadores() {
           Object.entries(contadores).forEach(([tipo, cantidad]) => {
@@ -327,6 +501,12 @@
             conexion.on(nombre, (datos) => {
               const esError = nombre.startsWith('error_');
               registrar(esError ? 'error' : 'in', nombre, datos);
+              if (
+                nombre === 'nuevo_mensaje' &&
+                datos?.intercambioId === intercambioActivo
+              ) {
+                agregarMensaje(datos);
+              }
             });
           });
           conexion.on('connect', () => {
@@ -347,6 +527,7 @@
         }
 
         function conectar(token) {
+          cambiarPestana('eventos');
           if (typeof window.io !== 'function') {
             cambiarEstado('Cliente Socket.IO no disponible', 'error');
             registrar('error', 'socketio_no_disponible', {
@@ -364,8 +545,10 @@
             auth: token ? { token } : {},
             reconnection: false,
             timeout: 5000,
+            autoConnect: false,
           });
           configurarEventos(socket);
+          socket.connect();
         }
 
         function emitir(nombre, datos, esperaConfirmacion) {
@@ -380,6 +563,15 @@
           if (esperaConfirmacion) {
             socket.emit(nombre, datos, (respuesta) => {
               registrar('ack', `${nombre}:ack`, respuesta);
+              if (
+                nombre === 'unirse_sala_intercambio' &&
+                respuesta?.sala === `intercambio:${intercambioActivo}`
+              ) {
+                void cargarHistorial();
+              }
+              if (nombre === 'enviar_mensaje' && respuesta?.mensajeId) {
+                $('mensaje').value = '';
+              }
             });
             return;
           }
@@ -393,9 +585,39 @@
         $('desconectar').addEventListener('click', () => {
           if (socket) socket.disconnect();
         });
+        $('mostrar-token').addEventListener('click', () => {
+          const visible = $('token').type === 'text';
+          $('token').type = visible ? 'password' : 'text';
+          $('mostrar-token').textContent = visible ? 'Mostrar token' : 'Ocultar token';
+          $('mostrar-token').setAttribute('aria-pressed', String(!visible));
+        });
+        $('copiar-token').addEventListener('click', async () => {
+          const token = $('token').value.trim();
+          if (!token) {
+            $('estado-login').textContent = 'Inicia sesión para obtener un token.';
+            return;
+          }
+          try {
+            await navigator.clipboard.writeText(token);
+            $('estado-login').textContent = 'Token copiado al portapapeles.';
+          } catch {
+            $('estado-login').textContent =
+              'No se pudo copiar. Puedes mostrar el token y copiarlo manualmente.';
+          }
+        });
+        $('mostrar-contrasena').addEventListener('click', () => {
+          const visible = $('contrasena').type === 'text';
+          $('contrasena').type = visible ? 'password' : 'text';
+          $('mostrar-contrasena').textContent = visible
+            ? 'Mostrar contraseña'
+            : 'Ocultar contraseña';
+          $('mostrar-contrasena').setAttribute('aria-pressed', String(!visible));
+        });
         $('iniciar-sesion').addEventListener('click', async () => {
           const boton = $('iniciar-sesion');
+          cambiarPestana('eventos');
           boton.disabled = true;
+          $('estado-login').textContent = 'Verificando credenciales…';
           try {
             const respuesta = await fetch('/api/v1/autenticacion/iniciar-sesion', {
               method: 'POST',
@@ -407,14 +629,24 @@
             });
             const resultado = await respuesta.json();
             if (!respuesta.ok || typeof resultado.tokenAcceso !== 'string') {
-              throw new Error('No fue posible iniciar sesión. Revisa las credenciales y la respuesta de la API.');
+              const detalle = Array.isArray(resultado.mensaje)
+                ? resultado.mensaje.join(', ')
+                : resultado.mensaje;
+              throw new Error(
+                detalle || 'No fue posible iniciar sesión. Revisa el correo y la contraseña.',
+              );
             }
             $('token').value = resultado.tokenAcceso;
             $('contrasena').value = '';
+            $('estado-login').textContent =
+              `Sesión iniciada como ${resultado.usuario?.nombre ?? resultado.usuario?.correo ?? 'usuario'}. JWT listo y conexión en curso.`;
             registrar('info', 'login_completado', {
-              mensaje: 'JWT recibido y conservado solo en memoria.',
+              mensaje: 'JWT recibido y conservado solo en memoria; iniciando conexión WebSocket.',
             });
+            conectar(resultado.tokenAcceso);
           } catch (error) {
+            $('estado-login').textContent =
+              error instanceof Error ? error.message : 'Error de autenticación.';
             registrar('error', 'login_error', {
               mensaje: error instanceof Error ? error.message : 'Error de autenticación.',
             });
@@ -423,6 +655,7 @@
           }
         });
         $('unirse-intercambio').addEventListener('click', () => {
+          cambiarPestana('eventos');
           const intercambioId = Number($('intercambio-id').value);
           if (!Number.isSafeInteger(intercambioId) || intercambioId < 1) {
             registrar('error', 'entrada_invalida', {
@@ -431,12 +664,23 @@
             });
             return;
           }
+          intercambioActivo = intercambioId;
+          mensajesPorId.clear();
+          mostrarMensajes();
+          $('estado-mensajes').textContent =
+            `Solicitando acceso al intercambio ${intercambioId}…`;
+          cambiarPestana('eventos');
           emitir('unirse_sala_intercambio', { intercambioId }, true);
         });
+        $('actualizar-mensajes').addEventListener('click', () => {
+          void cargarHistorial();
+        });
         $('unirse-barrio').addEventListener('click', () => {
+          cambiarPestana('eventos');
           emitir('unirse_sala_barrio', { barrio: $('barrio').value }, true);
         });
         $('enviar-mensaje').addEventListener('click', () => {
+          cambiarPestana('eventos');
           const intercambioId = Number($('intercambio-id').value);
           if (!Number.isSafeInteger(intercambioId) || intercambioId < 1) {
             registrar('error', 'entrada_invalida', {
@@ -450,7 +694,6 @@
             { intercambioId, contenido: $('mensaje').value },
             true,
           );
-          $('mensaje').value = '';
         });
         $('mensaje').addEventListener('keydown', (evento) => {
           if (evento.key === 'Enter') {
@@ -461,6 +704,20 @@
         $('filtro').addEventListener('change', () => {
           Array.from(lista.children).forEach((fila) => {
             fila.hidden = $('filtro').value !== 'todos' && $('filtro').value !== fila.dataset.tipo;
+          });
+          $('tab-mensajes').addEventListener('click', () => cambiarPestana('mensajes'));
+          $('tab-eventos').addEventListener('click', () => cambiarPestana('eventos'));
+          $('tab-mensajes').addEventListener('keydown', (evento) => {
+            if (evento.key === 'ArrowRight') {
+              cambiarPestana('eventos');
+              $('tab-eventos').focus();
+            }
+          });
+          $('tab-eventos').addEventListener('keydown', (evento) => {
+            if (evento.key === 'ArrowLeft') {
+              cambiarPestana('mensajes');
+              $('tab-mensajes').focus();
+            }
           });
         });
         $('limpiar').addEventListener('click', () => {

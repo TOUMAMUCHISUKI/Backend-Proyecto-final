@@ -136,6 +136,7 @@ describe('TiempoRealGateway', () => {
         usuario: { id: 22, nombre: 'Vecino' },
       }),
     );
+    expect(unirse).toHaveBeenCalledWith('usuario:22');
     expect(JSON.stringify((cliente.emit as jest.Mock).mock.calls)).not.toContain(
       usuarioJwt.correo,
     );
@@ -172,6 +173,7 @@ describe('TiempoRealGateway', () => {
     await Promise.all([conexion, solicitudSala]);
 
     expect(intercambios.participa).toHaveBeenCalledWith(7, 22);
+    expect(unirse).toHaveBeenCalledWith('usuario:22');
     expect(unirse).toHaveBeenCalledWith('intercambio:7');
   });
 
@@ -186,7 +188,7 @@ describe('TiempoRealGateway', () => {
       'error_sala',
       expect.objectContaining({ codigo: 'PARTICIPACION_REQUERIDA' }),
     );
-    expect(unirse).not.toHaveBeenCalled();
+    expect(unirse).not.toHaveBeenCalledWith('intercambio:7');
   });
 
   it('valida ID y normaliza barrio antes de unirse a una sala', async () => {
@@ -196,7 +198,7 @@ describe('TiempoRealGateway', () => {
     await gateway.unirseSalaIntercambio(cliente, { intercambioId: 0 });
     await gateway.unirseSalaBarrio(cliente, { barrio: 'Olímpico' });
 
-    expect(unirse).toHaveBeenCalledTimes(1);
+    expect(unirse).toHaveBeenCalledWith('usuario:22');
     expect(unirse).toHaveBeenCalledWith('barrio:olimpico');
     expect(normalizarSlugBarrio('  San José  ')).toBe('san-jose');
     expect(normalizarSlugBarrio(' '.repeat(101))).toBeNull();
@@ -257,11 +259,37 @@ describe('TiempoRealGateway', () => {
     });
     expect(emitirSala).toHaveBeenCalledWith(
       'nuevo_mensaje',
-      expect.objectContaining({ usuarioId: 22, contenido: 'Hola' }),
+      expect.objectContaining({
+        usuarioId: 22,
+        nombre: 'Vecino',
+        contenido: 'Hola',
+      }),
     );
     expect(resultado).toMatchObject({ mensajeId: 8, intercambioId: 7 });
     expect(mensajes.save.mock.invocationCallOrder[0]).toBeLessThan(
       emitirSala.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('envía resultados de correo solo a las sesiones del usuario destinatario', async () => {
+    gateway.notificarResultadoCorreo(
+      22,
+      'solicitud_intercambio',
+      7,
+      false,
+    );
+
+    expect(gateway.server.to).toHaveBeenCalledWith('usuario:22');
+    expect(emitirSala).toHaveBeenCalledWith(
+      'notificacion_correo',
+      expect.objectContaining({
+        tipo: 'solicitud_intercambio',
+        referenciaId: 7,
+        enviado: false,
+      }),
+    );
+    expect(JSON.stringify(emitirSala.mock.calls)).not.toContain(
+      usuarioJwt.correo,
     );
   });
 

@@ -1,0 +1,15 @@
+$kind: socket.io-message
+eventName: enviar_mensaje
+acknowledgement: false
+args:
+  - content: "{\r\n  \"intercambioId\": 1\r\n}"
+    contentType: json
+  - content: "{\r
+
+      \  \"intercambioId\": 1,\r
+
+      \  \"contenido\": \"Prueba en vivo desde el laboratorio\"\r
+
+      }"
+    contentType: json
+order: 1796857600055

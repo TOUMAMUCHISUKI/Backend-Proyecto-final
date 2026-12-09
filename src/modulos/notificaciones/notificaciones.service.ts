@@ -97,8 +97,8 @@ export class NotificacionesService {
     nombreSolicitante: string,
     tituloArticulo: string,
     mensajeInicial: string,
-  ): Promise<void> {
-    await this.enviar(destinatario, 'Nueva solicitud de intercambio', 'nueva-solicitud', {
+  ): Promise<boolean> {
+    return this.enviar(destinatario, 'Nueva solicitud de intercambio', 'nueva-solicitud', {
       nombreDueno,
       nombreSolicitante,
       tituloArticulo,
@@ -112,8 +112,8 @@ export class NotificacionesService {
     tituloArticulo: string,
     barrio: string,
     intercambioId: number,
-  ): Promise<void> {
-    await this.enviar(
+  ): Promise<boolean> {
+    return this.enviar(
       destinatario,
       'Tu intercambio fue aceptado',
       'intercambio-aceptado',

@@ -11,6 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -45,12 +46,16 @@ export class AcopiosController {
   @ApiOperation({
     summary: 'Lista puntos de acopio con filtros y paginación',
     description:
-      'Ruta pública. Usa barrio y activo para filtrar. capacidadMaximaKg, kilogramosAcumulados y porcentajeOcupacion serán null en puntos históricos cuyos datos requieren revisión.',
+      'Ruta pública. Incluye la descripción del punto y permite filtrar por barrio y activo. capacidadMaximaKg, kilogramosAcumulados y porcentajeOcupacion serán null en puntos históricos cuyos datos requieren revisión.',
   })
   @ApiQuery({ name: 'pagina', required: false, type: Number })
   @ApiQuery({ name: 'limite', required: false, type: Number })
   @ApiQuery({ name: 'barrio', required: false, type: String })
   @ApiQuery({ name: 'activo', required: false, type: Boolean })
+  @ApiBadRequestResponse({
+    description:
+      'Los filtros de consulta tienen un formato o valor no válido.',
+  })
   @ApiOkResponse({ description: 'Puntos de acopio existentes.' })
   listarPuntos(@Query() filtros: FiltrarPuntosAcopioDto) {
     return this.acopios.listarPuntos(filtros);
@@ -63,7 +68,11 @@ export class AcopiosController {
   @ApiOperation({
     summary: 'Crea un punto de acopio',
     description:
-      'Requiere JWT de administrador o gestor_acopio. El creador queda asignado automáticamente como gestor del punto; no se puede escoger otro gestor en esta operación. La capacidad debe ser al menos 1 kg y admite hasta dos decimales.',
+      'Requiere JWT de administrador o gestor_acopio. El creador queda asignado automáticamente como gestor del punto; no se puede escoger otro gestor en esta operación. La descripción es opcional. La capacidad debe ser al menos 1 kg y admite hasta dos decimales.',
+  })
+  @ApiBadRequestResponse({
+    description:
+      'El cuerpo contiene campos desconocidos o valores que no cumplen las validaciones del DTO.',
   })
   @ApiCreatedResponse({ description: 'Punto de acopio creado.' })
   @ApiUnauthorizedResponse({ description: 'JWT ausente, inválido o expirado.' })
@@ -84,7 +93,19 @@ export class AcopiosController {
   @ApiOperation({
     summary: 'Actualiza un punto de acopio',
     description:
-      'Requiere JWT de administrador o gestor_acopio. Un administrador puede actualizar cualquier punto; un gestor solo el punto que creó y tiene asignado. Envía únicamente los campos a modificar. La nueva capacidad no puede ser menor al acumulado. Los puntos históricos sin acumulado requieren revisión manual antes de cambiar capacidad.',
+      'Requiere JWT de administrador o gestor_acopio. Un administrador puede actualizar cualquier punto; un gestor solo el punto que creó y tiene asignado. Envía únicamente los campos a modificar; descripcion es opcional y acepta texto o null. La nueva capacidad no puede ser menor al acumulado. Los puntos históricos sin acumulado requieren revisión manual antes de cambiar capacidad.',
+  })
+  @ApiBadRequestResponse({
+    description:
+      'El ID o el cuerpo no es válido. Solo se admiten campos definidos en el DTO de actualización.',
+    schema: {
+      example: {
+        estado: 400,
+        fecha: '2026-12-09T21:06:32.755Z',
+        ruta: '/api/v1/acopios/puntos/1',
+        mensaje: ['property campoNoPermitido should not exist'],
+      },
+    },
   })
   @ApiOkResponse({ description: 'Punto de acopio actualizado.' })
   @ApiUnauthorizedResponse({ description: 'JWT ausente, inválido o expirado.' })
@@ -109,6 +130,10 @@ export class AcopiosController {
     summary: 'Registra un aporte de un usuario autenticado',
     description:
       'Requiere cualquier JWT válido; no exige rol gestor. El punto debe estar activo, tener capacidad y acumulado conocidos y disponer de espacio. cantidadKg debe ser al menos 0.10 y admite dos decimales. Si comprobanteEnviado es false, el aporte sí quedó registrado: no repitas el POST.',
+  })
+  @ApiBadRequestResponse({
+    description:
+      'El ID del punto o el cuerpo del aporte no cumple las validaciones.',
   })
   @ApiCreatedResponse({
     description:

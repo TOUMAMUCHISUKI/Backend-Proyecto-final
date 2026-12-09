@@ -130,6 +130,7 @@ export class TiempoRealGateway
       datos.usuario = usuario;
       datos.nombre = datosPublicos.nombre;
       datos.autenticado = true;
+      await cliente.join(this.salaUsuario(usuario.id));
       return usuario;
     })();
     datos.autenticacion = autenticacion;
@@ -275,6 +276,7 @@ export class TiempoRealGateway
       mensajeId: mensaje.id,
       intercambioId,
       usuarioId: usuario.id,
+      nombre: (cliente.data as DatosSocket).nombre,
       contenido,
       marcaTiempo:
         mensaje.creadoEn instanceof Date
@@ -328,6 +330,24 @@ export class TiempoRealGateway
       });
   }
 
+  notificarResultadoCorreo(
+    usuarioId: number,
+    tipo:
+      | 'solicitud_intercambio'
+      | 'intercambio_aceptado'
+      | 'comprobante_acopio',
+    referenciaId: number,
+    enviado: boolean,
+  ): void {
+    if (!idPositivo(usuarioId) || !idPositivo(referenciaId)) return;
+    this.server?.to(this.salaUsuario(usuarioId)).emit('notificacion_correo', {
+      tipo,
+      referenciaId,
+      enviado,
+      marcaTiempo: new Date().toISOString(),
+    });
+  }
+
   difundirNuevaJornadaAcopio(puntoAcopio: unknown): void {
     const registro = esObjeto(puntoAcopio) ? puntoAcopio : {};
     this.difundirAutenticados('nueva_jornada_acopio', {
@@ -372,6 +392,10 @@ export class TiempoRealGateway
 
     const query = cliente.handshake.query?.token;
     return typeof query === 'string' && query.trim() ? query.trim() : null;
+  }
+
+  private salaUsuario(usuarioId: number): string {
+    return `usuario:${usuarioId}`;
   }
 
   private async usuarioAutenticado(

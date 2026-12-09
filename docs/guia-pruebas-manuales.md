@@ -193,6 +193,7 @@ Autoriza Swagger con el token recién emitido del vecino A (`gestor_acopio`):
    ```json
    {
      "nombre": "Punto de prueba Olímpico",
+     "descripcion": "Recibimos plástico limpio y cartón.",
      "barrio": "Olímpico",
      "direccionReferencia": "Parque del barrio, costado norte",
      "tipoMaterial": "Plástico",
@@ -203,8 +204,9 @@ Autoriza Swagger con el token recién emitido del vecino A (`gestor_acopio`):
    Guarda el ID. Al crearlo, el usuario autenticado queda asignado como gestor;
    no hay un campo para escoger a otro usuario.
 3. Prueba `PATCH /api/v1/acopios/puntos/{id}` como A con un cambio parcial,
-   por ejemplo `{"nombre":"Punto Olímpico actualizado"}`. Un administrador puede
-   editar cualquier punto; un gestor solo el suyo.
+   por ejemplo `{"descripcion":"Recibimos plástico y cartón limpios."}`. La
+   descripción es opcional y puede enviarse como texto o `null`. Un administrador
+   puede editar cualquier punto; un gestor solo el suyo.
 4. Cambia **Authorize** al vecino B (rol `usuario`) y ejecuta
    `POST /api/v1/acopios/puntos/{id}/aportes`:
 

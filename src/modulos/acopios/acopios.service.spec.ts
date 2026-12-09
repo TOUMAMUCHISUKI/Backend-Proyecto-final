@@ -32,7 +32,9 @@ describe('AcopiosService', () => {
   let tiempoReal: jest.Mocked<
     Pick<
       TiempoRealGateway,
-      'difundirNuevaJornadaAcopio' | 'difundirActualizacionAcopio'
+      | 'difundirNuevaJornadaAcopio'
+      | 'difundirActualizacionAcopio'
+      | 'notificarResultadoCorreo'
     >
   >;
 
@@ -126,6 +128,7 @@ describe('AcopiosService', () => {
     tiempoReal = {
       difundirNuevaJornadaAcopio: jest.fn(),
       difundirActualizacionAcopio: jest.fn(),
+      notificarResultadoCorreo: jest.fn(),
     };
     servicio = new AcopiosService(
       acopios,
@@ -142,12 +145,14 @@ describe('AcopiosService', () => {
   it('valida y transforma los cuatro DTOs de acopios', async () => {
     const crear = plainToInstance(CrearPuntoAcopioDto, {
       nombre: 'Punto Centro',
+      descripcion: 'Recibimos plástico limpio.',
       barrio: 'Centro',
       direccionReferencia: 'Parque principal',
       tipoMaterial: 'Plástico',
       capacidadMaximaKg: '12.50',
     });
     const actualizar = plainToInstance(ActualizarPuntoAcopioDto, {
+      descripcion: 'Recibimos plástico limpio.',
       activo: 'false',
     });
     const filtros = plainToInstance(FiltrarPuntosAcopioDto, {
@@ -202,7 +207,7 @@ describe('AcopiosService', () => {
   it('calcula ocupación y expone valores históricos desconocidos como null', async () => {
     acopios.findAndCount.mockResolvedValue([
       [
-        crearPunto(),
+        crearPunto({ descripcion: 'Recepción de plástico limpio.' }),
         crearPunto({
           id: 2,
           nombre: 'Punto histórico',
@@ -218,6 +223,7 @@ describe('AcopiosService', () => {
     const resultado = await servicio.listarPuntos({ pagina: 1, limite: 10 });
 
     expect(resultado.datos[0]).toMatchObject({
+      descripcion: 'Recepción de plástico limpio.',
       capacidadMaximaKg: 20,
       kilogramosAcumulados: 10.25,
       porcentajeOcupacion: 51.25,
@@ -242,6 +248,7 @@ describe('AcopiosService', () => {
     await expect(
       servicio.crearPunto(14, {
         nombre: 'Punto Nuevo',
+        descripcion: 'Recepción de vidrio.',
         barrio: 'Centro',
         direccionReferencia: 'Parque',
         tipoMaterial: 'Vidrio',
@@ -251,6 +258,7 @@ describe('AcopiosService', () => {
 
     expect(acopios.create).toHaveBeenCalledWith(
       expect.objectContaining({
+        descripcion: 'Recepción de vidrio.',
         direccion: 'Parque',
         gestor: { id: 14 },
         capacidadMaximaKg: '30.25',
@@ -303,7 +311,11 @@ describe('AcopiosService', () => {
     await servicio.actualizarPunto(
       1,
       { id: 3, rol: RolUsuario.ADMINISTRADOR },
-      { capacidadMaximaKg: 25, activo: false },
+      {
+        capacidadMaximaKg: 25,
+        activo: false,
+        descripcion: 'Recepción de plástico y vidrio.',
+      },
     );
 
     expect(queryRunner.consultaAcopio.setLock).toHaveBeenCalledWith(
@@ -316,6 +328,7 @@ describe('AcopiosService', () => {
       expect.objectContaining({
         capacidadMaximaKg: '25.00',
         activo: false,
+        descripcion: 'Recepción de plástico y vidrio.',
       }),
     );
     expect(queryRunner.runner.commitTransaction).toHaveBeenCalled();

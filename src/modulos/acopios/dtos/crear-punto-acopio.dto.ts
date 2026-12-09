@@ -1,7 +1,8 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsNumber,
+  IsOptional,
   IsString,
   Max,
   MaxLength,
@@ -15,6 +16,17 @@ export class CrearPuntoAcopioDto {
   @MinLength(1)
   @MaxLength(120)
   nombre!: string;
+
+  @ApiPropertyOptional({
+    nullable: true,
+    maxLength: 65535,
+    description: 'Descripción opcional del punto de acopio.',
+    example: 'Recibimos plástico limpio de lunes a viernes.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(65535)
+  descripcion?: string | null;
 
   @ApiProperty({ maxLength: 100 })
   @IsString()

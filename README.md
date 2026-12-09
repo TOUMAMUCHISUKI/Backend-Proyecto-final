@@ -215,6 +215,7 @@ la conexión, la unión a salas y la observación de eventos.
 | Servidor → cliente | `conexion_lista`, `error_autenticacion` | Confirma o rechaza el handshake. |
 | Servidor → cliente | `error_sala`, `error_mensaje` | Informa rechazo de acceso o de mensaje. |
 | Servidor → cliente | `nuevo_mensaje` | Difunde el mensaje persistido a participantes conectados a la sala. |
+| Servidor → cliente | `notificacion_correo` | Informa al usuario destinatario conectado si se envió un correo; no difunde su contenido ni su dirección. |
 | Servidor → cliente | `nuevo_articulo_barrio` | Notifica publicaciones a quienes se unieron a la sala del barrio. |
 | Servidor → cliente | `estado_intercambio_actualizado` | Informa cambios de estado en la sala del intercambio. |
 | Servidor → cliente | `nueva_jornada_acopio`, `acopio_actualizado` | Difunde creación de puntos y cambios de acumulado a sockets autenticados. |
@@ -222,6 +223,12 @@ la conexión, la unión a salas y la observación de eventos.
 No envíes JWT en la URL: usa el formulario de la consola, `handshake.auth.token`
 o el encabezado Bearer en clientes propios. El catálogo completo de payloads se
 consulta en `GET /sistema/catalogo-tiempo-real`.
+
+La consola WebSocket muestra el historial de mensajes persistidos y los mensajes
+nuevos recibidos mientras los participantes estén conectados a la sala del
+intercambio. El sistema de correo no es un chat: solo emite un resultado de
+entrega al destinatario conectado. Actualmente no hay una función independiente
+de comentarios.
 
 ## Motivos de diseño
 

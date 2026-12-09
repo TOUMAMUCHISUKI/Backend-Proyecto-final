@@ -68,7 +68,9 @@ export class AcopiosService {
     @Inject(forwardRef(() => TiempoRealGateway))
     private readonly tiempoReal?: Pick<
       TiempoRealGateway,
-      'difundirNuevaJornadaAcopio' | 'difundirActualizacionAcopio'
+      | 'difundirNuevaJornadaAcopio'
+      | 'difundirActualizacionAcopio'
+      | 'notificarResultadoCorreo'
     >,
   ) {}
 
@@ -123,6 +125,7 @@ export class AcopiosService {
         return {
           id: punto.id,
           nombre: punto.nombre,
+          descripcion: punto.descripcion,
           barrio: punto.barrio,
           direccionReferencia: punto.direccion,
           tipoMaterial: punto.tipoMaterial,
@@ -186,6 +189,7 @@ export class AcopiosService {
 
     const punto = this.acopios.create({
       nombre: dto.nombre,
+      descripcion: dto.descripcion ?? null,
       barrio: dto.barrio,
       direccion: dto.direccionReferencia,
       tipoMaterial: dto.tipoMaterial,
@@ -261,6 +265,9 @@ export class AcopiosService {
         punto.capacidadMaximaKg = desdeCentimos(capacidadNueva);
       }
       if (dto.nombre !== undefined) punto.nombre = dto.nombre;
+      if (dto.descripcion !== undefined) {
+        punto.descripcion = dto.descripcion;
+      }
       if (dto.barrio !== undefined) punto.barrio = dto.barrio;
       if (dto.direccionReferencia !== undefined) {
         punto.direccion = dto.direccionReferencia;
@@ -398,6 +405,18 @@ export class AcopiosService {
       comprobanteEnviado = false;
       this.logger.warn(
         `El aporte ${aporte.id} ya fue confirmado; no se pudo enviar su comprobante. No debe repetirse el aporte.`,
+      );
+    }
+    try {
+      this.tiempoReal?.notificarResultadoCorreo?.(
+        vecinoId,
+        'comprobante_acopio',
+        punto.id,
+        comprobanteEnviado,
+      );
+    } catch {
+      this.logger.warn(
+        `El aporte ${aporte.id} quedó confirmado, pero no se pudo notificar el resultado del correo en tiempo real.`,
       );
     }
     return {

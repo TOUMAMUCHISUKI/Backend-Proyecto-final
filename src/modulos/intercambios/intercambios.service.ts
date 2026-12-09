@@ -67,7 +67,7 @@ export class IntercambiosService {
       articulos: [articulo],
     });
     const creada = await intercambioRepo.save(solicitud);
-    await this.notificaciones.enviarNuevaSolicitud(
+    const correoEnviado = await this.notificaciones.enviarNuevaSolicitud(
       articulo.usuario.correo,
       articulo.usuario.nombre,
       (await this.dataSource.getRepository(Usuario).findOneBy({ id: solicitanteId }))?.nombre ??
@@ -75,6 +75,18 @@ export class IntercambiosService {
       articulo.titulo,
       dto.mensajeInicial,
     );
+    try {
+      this.tiempoReal?.notificarResultadoCorreo?.(
+        articulo.usuario.id,
+        'solicitud_intercambio',
+        creada.id,
+        correoEnviado,
+      );
+    } catch {
+      this.logger.warn(
+        `La solicitud ${creada.id} quedó guardada, pero no se pudo notificar el resultado del correo en tiempo real.`,
+      );
+    }
     return creada;
   }
 
@@ -137,13 +149,25 @@ export class IntercambiosService {
         .execute();
       await queryRunner.commitTransaction();
       this.notificarCambioEstado(intercambio);
-      await this.notificaciones.enviarIntercambioAceptado(
+      const correoEnviado = await this.notificaciones.enviarIntercambioAceptado(
         intercambio.proponente.correo,
         intercambio.proponente.nombre,
         intercambio.articulo.titulo,
         intercambio.articulo.barrio,
         intercambio.id,
       );
+      try {
+        this.tiempoReal?.notificarResultadoCorreo?.(
+          intercambio.proponente.id,
+          'intercambio_aceptado',
+          intercambio.id,
+          correoEnviado,
+        );
+      } catch {
+        this.logger.warn(
+          `El intercambio ${intercambio.id} quedó aceptado, pero no se pudo notificar el resultado del correo en tiempo real.`,
+        );
+      }
       return intercambio;
     } catch (error) {
       await queryRunner.rollbackTransaction();
