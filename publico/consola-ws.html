@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>EcoTrueque Mocoa | Consola en tiempo real</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --selva: #1b4332;
+        --hoja: #2d6a4f;
+        --maiz: #e9c46a;
+        --fondo: #f4f8f5;
+        --tinta: #18352a;
+        --borde: #d7e4dc;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--fondo); color: var(--tinta); }
+      header { padding: 1.5rem max(1rem, calc((100% - 1100px) / 2)); background: var(--selva); color: white; }
+      header h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); }
+      header p { margin: .4rem 0 0; color: #d9e8df; }
+      main { width: min(1100px, calc(100% - 2rem)); margin: 1.5rem auto; display: grid; gap: 1rem; }
+      .panel { padding: 1rem; border: 1px solid var(--borde); border-radius: 12px; background: white; box-shadow: 0 4px 16px #1b43320c; }
+      .panel h2 { margin: 0 0 .8rem; color: var(--selva); font-size: 1.05rem; }
+      .fila { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
+      label { display: grid; flex: 1 1 220px; gap: .35rem; font-size: .88rem; font-weight: 650; }
+      input { width: 100%; padding: .65rem .75rem; border: 1px solid #aebfb4; border-radius: 7px; color: var(--tinta); font: inherit; }
+      input:focus { outline: 3px solid #e9c46a88; border-color: var(--hoja); }
+      button { min-height: 42px; padding: .6rem .9rem; border: 0; border-radius: 7px; background: var(--hoja); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+      button:hover { background: var(--selva); }
+      button.secundario { background: #e7efe9; color: var(--selva); }
+      button.alerta { background: #8c3d25; }
+      button:disabled { opacity: .55; cursor: not-allowed; }
+      #estado { font-weight: 700; color: var(--hoja); }
+      .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+      #eventos { height: min(44vh, 440px); overflow: auto; margin: 0; padding: .5rem; border-radius: 8px; background: #10251c; color: #eaf5ee; list-style: none; font: .84rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      #eventos li { padding: .4rem .5rem; border-bottom: 1px solid #ffffff18; overflow-wrap: anywhere; }
+      #eventos .marca { color: #a9cbb6; }
+      #eventos .conexion_lista { color: #91e2a8; }
+      #eventos .error_autenticacion, #eventos .error_sala, #eventos .error_mensaje { color: #ff9a8b; }
+      #eventos .nuevo_mensaje { color: #e9c46a; }
+      #eventos .estado_intercambio_actualizado { color: #91d4f0; }
+      #eventos .nuevo_articulo_barrio { color: #c4a8f4; }
+      #eventos .nueva_jornada_acopio, #eventos .acopio_actualizado { color: #9ce0d4; }
+      .ayuda { margin: .5rem 0 0; color: #52685b; font-size: .85rem; }
+      @media (max-width: 600px) {
+        main { width: min(100% - 1rem, 1100px); margin: .75rem auto; }
+        .panel { padding: .8rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>EcoTrueque Mocoa · Tiempo real</h1>
+      <p>Consola de diagnóstico WebSocket · namespace <code>/tiempo-real</code></p>
+    </header>
+    <main>
+      <section class="panel" aria-labelledby="titulo-conexion">
+        <h2 id="titulo-conexion">Conexión segura</h2>
+        <div class="fila">
+          <label>JWT de acceso
+            <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Pega el JWT; solo se conserva en esta pestaña">
+          </label>
+          <button id="conectar">Conectar</button>
+          <button id="sin-token" class="alerta">Probar sin token</button>
+          <button id="desconectar" class="secundario" disabled>Desconectar</button>
+        </div>
+        <details style="margin-top: .8rem">
+          <summary>Iniciar sesión en esta API</summary>
+          <div class="fila" style="margin-top: .6rem">
+            <label>Correo
+              <input id="correo" type="email" autocomplete="username">
+            </label>
+            <label>Contraseña
+              <input id="contrasena" type="password" autocomplete="current-password">
+            </label>
+            <button id="iniciar-sesion" class="secundario">Obtener JWT</button>
+          </div>
+          <p class="ayuda">Las credenciales y el JWT no se guardan en almacenamiento persistente.</p>
+        </details>
+        <p>Estado: <span id="estado" role="status" aria-live="polite">Desconectado</span></p>
+      </section>
+
+      <div class="rejilla">
+        <section class="panel" aria-labelledby="titulo-salas">
+          <h2 id="titulo-salas">Salas</h2>
+          <div class="fila">
+            <label>ID de intercambio
+              <input id="intercambio-id" type="number" min="1" step="1" inputmode="numeric">
+            </label>
+            <button id="unirse-intercambio" class="secundario">Unirse</button>
+          </div>
+          <div class="fila" style="margin-top: .65rem">
+            <label>Barrio
+              <input id="barrio" maxlength="100" placeholder="Olímpico">
+            </label>
+            <button id="unirse-barrio" class="secundario">Unirse</button>
+          </div>
+          <p class="ayuda">El servidor valida la participación antes de admitir a una sala de intercambio.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="titulo-chat">
+          <h2 id="titulo-chat">Chat del intercambio</h2>
+          <div class="fila">
+            <label>Mensaje (máximo 500 caracteres)
+              <input id="mensaje" maxlength="500" autocomplete="off">
+            </label>
+            <button id="enviar-mensaje">Enviar</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="titulo-eventos">
+        <h2 id="titulo-eventos">Eventos en vivo</h2>
+        <ol id="eventos" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+    </main>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const estado = $('estado');
+        const lista = $('eventos');
+        const eventos = [
+          'conexion_lista',
+          'error_autenticacion',
+          'error_sala',
+          'error_mensaje',
+          'nuevo_mensaje',
+          'estado_intercambio_actualizado',
+          'nuevo_articulo_barrio',
+          'nueva_jornada_acopio',
+          'acopio_actualizado',
+        ];
+        let socket = null;
+
+        function registrar(nombre, datos) {
+          const fila = document.createElement('li');
+          const marca = document.createElement('span');
+          marca.className = 'marca';
+          marca.textContent = `[${new Date().toLocaleTimeString()}] `;
+          const cuerpo = document.createElement('span');
+          cuerpo.className = nombre;
+          cuerpo.textContent = `${nombre}: ${JSON.stringify(datos ?? {})}`;
+          fila.append(marca, cuerpo);
+          lista.prepend(fila);
+          while (lista.children.length > 200) lista.lastElementChild.remove();
+        }
+
+        function configurarEventos(conexion) {
+          eventos.forEach((nombre) => conexion.on(nombre, (datos) => registrar(nombre, datos)));
+          conexion.on('connect', () => {
+            estado.textContent = 'Conectado';
+            $('desconectar').disabled = false;
+          });
+          conexion.on('disconnect', (motivo) => {
+            estado.textContent = `Desconectado (${motivo})`;
+            $('desconectar').disabled = true;
+          });
+          conexion.on('connect_error', (error) => {
+            estado.textContent = 'Conexión rechazada';
+            registrar('error_autenticacion', { mensaje: error.message });
+          });
+        }
+
+        function conectar(token) {
+          if (socket) socket.disconnect();
+          const auth = token ? { token } : {};
+          socket = window.io(`${window.location.origin}/tiempo-real`, {
+            auth,
+            reconnection: false,
+            timeout: 5000,
+          });
+          configurarEventos(socket);
+          estado.textContent = 'Conectando…';
+        }
+
+        $('conectar').addEventListener('click', () => {
+          conectar($('token').value.trim());
+        });
+        $('sin-token').addEventListener('click', () => conectar(''));
+        $('desconectar').addEventListener('click', () => {
+          if (socket) socket.disconnect();
+        });
+        $('iniciar-sesion').addEventListener('click', async () => {
+          const boton = $('iniciar-sesion');
+          boton.disabled = true;
+          try {
+            const respuesta = await fetch('/api/v1/autenticacion/iniciar-sesion', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                correo: $('correo').value,
+                contrasena: $('contrasena').value,
+              }),
+            });
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || typeof resultado.tokenAcceso !== 'string') {
+              throw new Error('No fue posible iniciar sesión.');
+            }
+            $('token').value = resultado.tokenAcceso;
+            $('contrasena').value = '';
+            registrar('conexion_lista', { mensaje: 'JWT recibido en memoria.' });
+          } catch (error) {
+            registrar('error_autenticacion', {
+              mensaje: error instanceof Error ? error.message : 'Error de autenticación.',
+            });
+          } finally {
+            boton.disabled = false;
+          }
+        });
+        $('unirse-intercambio').addEventListener('click', () => {
+          const intercambioId = Number($('intercambio-id').value);
+          if (!Number.isSafeInteger(intercambioId) || intercambioId < 1 || !socket) return;
+          socket.emit('unirse_sala_intercambio', { intercambioId }, (respuesta) => {
+            registrar('conexion_lista', respuesta);
+          });
+        });
+        $('unirse-barrio').addEventListener('click', () => {
+          if (!socket) return;
+          socket.emit('unirse_sala_barrio', { barrio: $('barrio').value }, (respuesta) => {
+            registrar('conexion_lista', respuesta);
+          });
+        });
+        $('enviar-mensaje').addEventListener('click', () => {
+          const intercambioId = Number($('intercambio-id').value);
+          const contenido = $('mensaje').value;
+          if (!socket || !Number.isSafeInteger(intercambioId) || intercambioId < 1) return;
+          socket.emit('enviar_mensaje', { intercambioId, contenido });
+          $('mensaje').value = '';
+        });
+        $('mensaje').addEventListener('keydown', (evento) => {
+          if (evento.key === 'Enter') $('enviar-mensaje').click();
+        });
+      })();
+    </script>
+  </body>
+</html>

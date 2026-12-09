@@ -307,9 +307,19 @@ export class SistemaService {
             payloadEjemplo: { sala: 'intercambio:1', mensaje: 'Permiso denegado' },
           },
           {
+            nombre: 'error_mensaje',
+            descripcion:
+              'Informa mensajes inválidos o errores al persistir un mensaje de chat.',
+            payloadEjemplo: {
+              codigo: 'MENSAJE_INVALIDO',
+              mensaje: 'El mensaje debe tener entre 1 y 500 caracteres.',
+            },
+          },
+          {
             nombre: 'nuevo_mensaje',
             descripcion: 'Publica un mensaje persistido en la sala autorizada.',
             payloadEjemplo: {
+              mensajeId: 5,
               intercambioId: 1,
               usuarioId: 2,
               contenido: 'Hola',
@@ -356,10 +366,16 @@ export class SistemaService {
       },
       consola: {
         url: '/consola-ws.html',
-        estado: 'pendiente',
+        estado: 'implementada',
+        verificacionHttp: 'aprobada_en_test_local',
+      },
+      gateway: {
+        namespace: '/tiempo-real',
+        estado: 'implementado',
+        verificacionIntegracion: 'aprobada_en_test_local',
       },
       estadoImplementacion:
-        'Este catálogo documenta el contrato previsto. El gateway, la consola y los eventos reales se implementarán posteriormente en la Fase 6.',
+        'El gateway JWT, las salas, el chat persistente, los eventos REST y la consola están implementados. Las verificaciones HTTP y WebSocket se aprobaron en la instancia local aislada ecotrueque_test; esto no acredita Railway ni producción.',
     };
   }
 

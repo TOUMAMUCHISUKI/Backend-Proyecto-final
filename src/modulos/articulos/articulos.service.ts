@@ -5,6 +5,10 @@ import {
   ConflictException,
   BadRequestException,
   OnModuleInit,
+  Inject,
+  Logger,
+  Optional,
+  forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
@@ -17,14 +21,20 @@ import { FiltrarArticulosDto } from './dtos/filtrar-articulos.dto';
 import { Usuario } from '../usuarios/entidades/usuario.entity';
 import { RolUsuario } from '../../comun/enumeraciones/rol-usuario.enum';
 import { CrearEtiquetaDto } from './dtos/crear-etiqueta.dto';
+import { TiempoRealGateway } from '../tiempo-real/tiempo-real.gateway';
 
 @Injectable()
 export class ArticulosService implements OnModuleInit {
+  private readonly logger = new Logger(ArticulosService.name);
+
   constructor(
     @InjectRepository(Articulo)
     private readonly articulos: Repository<Articulo>,
     @InjectRepository(Etiqueta)
     private readonly etiquetas: Repository<Etiqueta>,
+    @Optional()
+    @Inject(forwardRef(() => TiempoRealGateway))
+    private readonly tiempoReal?: TiempoRealGateway,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -142,7 +152,15 @@ export class ArticulosService implements OnModuleInit {
       usuario: { id: usuarioId } as Usuario,
       etiquetas,
     });
-    return this.articulos.save(articulo);
+    const creado = await this.articulos.save(articulo);
+    try {
+      this.tiempoReal?.notificarNuevoArticuloBarrio(creado.barrio, creado);
+    } catch {
+      this.logger.warn(
+        `No fue posible emitir la publicación del artículo ${creado.id}.`,
+      );
+    }
+    return creado;
   }
 
   private verificarPropietario(articulo: Articulo, usuario: Usuario) {

@@ -6,9 +6,14 @@ import { AcopiosController } from './acopios.controller';
 import { AcopiosService } from './acopios.service';
 import { NotificacionesModule } from '../notificaciones/notificaciones.module';
 import { GuardiaRoles } from '../../comun/guardias/guardia-roles.guard';
+import { TiempoRealModule } from '../tiempo-real/tiempo-real.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Acopio, Donacion]), NotificacionesModule],
+  imports: [
+    TypeOrmModule.forFeature([Acopio, Donacion]),
+    NotificacionesModule,
+    TiempoRealModule,
+  ],
   controllers: [AcopiosController],
   providers: [AcopiosService, GuardiaRoles],
   exports: [AcopiosService],

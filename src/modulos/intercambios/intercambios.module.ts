@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Articulo } from '../articulos/entidades/articulo.entity';
 import { Usuario } from '../usuarios/entidades/usuario.entity';
@@ -8,11 +8,13 @@ import { MensajeChat } from './entidades/mensaje-chat.entity';
 import { IntercambiosController } from './intercambios.controller';
 import { IntercambiosRepository } from './repositorios/intercambios.repository';
 import { IntercambiosService } from './intercambios.service';
+import { TiempoRealModule } from '../tiempo-real/tiempo-real.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Intercambio, MensajeChat, Articulo, Usuario]),
     NotificacionesModule,
+    forwardRef(() => TiempoRealModule),
   ],
   controllers: [IntercambiosController],
   providers: [IntercambiosService, IntercambiosRepository],

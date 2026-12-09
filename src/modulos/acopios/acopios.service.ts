@@ -6,6 +6,8 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
+  forwardRef,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, FindOptionsWhere, Like, Repository } from 'typeorm';
@@ -20,6 +22,7 @@ import { ActualizarPuntoAcopioDto } from './dtos/actualizar-punto-acopio.dto';
 import { CrearPuntoAcopioDto } from './dtos/crear-punto-acopio.dto';
 import { FiltrarPuntosAcopioDto } from './dtos/filtrar-puntos-acopio.dto';
 import { RegistrarAporteDto } from './dtos/registrar-aporte.dto';
+import { TiempoRealGateway } from '../tiempo-real/tiempo-real.gateway';
 
 interface UsuarioAutenticado {
   id: number;
@@ -60,6 +63,12 @@ export class AcopiosService {
     private readonly notificaciones: Pick<
       NotificacionesService,
       'enviarComprobanteAcopio'
+    >,
+    @Optional()
+    @Inject(forwardRef(() => TiempoRealGateway))
+    private readonly tiempoReal?: Pick<
+      TiempoRealGateway,
+      'difundirNuevaJornadaAcopio' | 'difundirActualizacionAcopio'
     >,
   ) {}
 
@@ -186,7 +195,15 @@ export class AcopiosService {
       gestor: { id: gestorId } as Usuario,
     });
 
-    return this.acopios.save(punto);
+    const creado = await this.acopios.save(punto);
+    try {
+      this.tiempoReal?.difundirNuevaJornadaAcopio(creado);
+    } catch {
+      this.logger.warn(
+        `No fue posible difundir la creación del punto de acopio ${creado.id}.`,
+      );
+    }
+    return creado;
   }
 
   async actualizarPunto(
@@ -340,6 +357,22 @@ export class AcopiosService {
       throw error;
     } finally {
       await queryRunner.release();
+    }
+
+    try {
+      const capacidadKg = Number(punto.capacidadMaximaKg);
+      const acumuladoKg = Number(punto.acumuladoKg);
+      this.tiempoReal?.difundirActualizacionAcopio({
+        puntoId: punto.id,
+        kilogramosAcumulados: acumuladoKg,
+        porcentajeOcupacion: Number(
+          ((acumuladoKg / capacidadKg) * 100).toFixed(2),
+        ),
+      });
+    } catch {
+      this.logger.warn(
+        `El aporte ${aporte.id} quedó confirmado, pero no se pudo difundir la actualización del punto ${punto.id}.`,
+      );
     }
 
     let comprobanteEnviado = true;
