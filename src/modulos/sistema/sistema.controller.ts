@@ -26,8 +26,12 @@ export class SistemaController {
   }
 
   @Get('catalogo-tiempo-real')
-  @ApiOperation({ summary: 'Consulta el contrato previsto de tiempo real' })
-  @ApiOkResponse({ description: 'Catálogo documental del futuro sistema WebSocket.' })
+  @ApiOperation({
+    summary: 'Consultar el contrato del sistema de tiempo real',
+    description:
+      'Describe el namespace Socket.IO implementado, autenticación, salas, eventos y la URL de la consola de prueba.',
+  })
+  @ApiOkResponse({ description: 'Contrato documentado del gateway WebSocket implementado.' })
   obtenerCatalogoTiempoReal() {
     return this.sistema.obtenerCatalogoTiempoReal();
   }

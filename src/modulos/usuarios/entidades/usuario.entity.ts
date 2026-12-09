@@ -33,7 +33,7 @@ export class Usuario {
   @Column({ type: 'varchar', length: 100 })
   barrio!: string;
 
-  @Column({ type: 'varchar', length: 30, nullable: true })
+  @Column({ type: 'varchar', length: 10, nullable: true })
   telefono!: string | null;
 
   @Column({

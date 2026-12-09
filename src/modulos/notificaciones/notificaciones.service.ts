@@ -5,6 +5,17 @@ import * as path from 'node:path';
 import * as nodemailer from 'nodemailer';
 import { crearTransportadorCorreo } from './configuracion-correo';
 
+function escaparHtml(valor: string): string {
+  const entidades: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  };
+  return valor.replace(/[&<>"']/g, (caracter) => entidades[caracter] ?? caracter);
+}
+
 @Injectable()
 export class NotificacionesService {
   private readonly logger = new Logger('NotificacionesService');
@@ -20,7 +31,10 @@ export class NotificacionesService {
   ): string {
     return Object.entries(variables).reduce(
       (contenido, [clave, valor]) =>
-        contenido.replaceAll(`{{${clave}}}`, String(valor ?? '')),
+        contenido.replaceAll(
+          `{{${clave}}}`,
+          escaparHtml(String(valor ?? '')),
+        ),
       plantilla,
     );
   }
@@ -54,13 +68,6 @@ export class NotificacionesService {
         to: destinatario,
         subject: asunto,
         html,
-        attachments: [
-          {
-            filename: 'ecotrueque-mocoa.gif',
-            path: path.join(directorio, 'ecotrueque-mocoa.gif'),
-            cid: 'ecotrueque-banner@mocoa',
-          },
-        ],
       });
       return true;
     } catch (error) {

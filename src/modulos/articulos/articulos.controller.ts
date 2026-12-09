@@ -16,6 +16,7 @@ import {
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -67,6 +68,8 @@ export class ArticulosController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Consultar un artículo por ID' })
+  @ApiOkResponse({ description: 'Artículo encontrado.' })
   obtener(@Param('id', ParseIntPipe) id: number) {
     return this.articulosService.obtenerPorId(id);
   }
@@ -74,6 +77,8 @@ export class ArticulosController {
   @Post()
   @UseGuards(GuardiaJwt)
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Crear un artículo' })
+  @ApiCreatedResponse({ description: 'Artículo creado por el usuario autenticado.' })
   crear(@Request() solicitud: { user: Usuario }, @Body() dto: CrearArticuloDto) {
     return this.articulosService.crear(solicitud.user.id, dto);
   }
@@ -81,6 +86,8 @@ export class ArticulosController {
   @Patch(':id')
   @UseGuards(GuardiaJwt)
   @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualizar un artículo propio' })
+  @ApiOkResponse({ description: 'Artículo actualizado.' })
   actualizar(
     @Param('id', ParseIntPipe) id: number,
     @Request() solicitud: { user: Usuario },
@@ -93,6 +100,8 @@ export class ArticulosController {
   @UseGuards(GuardiaJwt)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Eliminar un artículo propio' })
+  @ApiNoContentResponse({ description: 'Artículo eliminado sin contenido.' })
   eliminar(@Param('id', ParseIntPipe) id: number, @Request() solicitud: { user: Usuario }) {
     return this.articulosService.eliminar(id, solicitud.user);
   }

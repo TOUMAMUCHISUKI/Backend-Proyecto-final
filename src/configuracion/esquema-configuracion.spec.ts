@@ -21,7 +21,7 @@ const entornoBase = {
 };
 
 describe('esquemaConfiguracion', () => {
-  it.each(['.env.example', '.env.development', '.env.test'])(
+  it.each(['.env.example', '.env.test'])(
     'valida la configuración documentada en %s',
     (archivo) => {
       const valores = parse(

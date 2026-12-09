@@ -110,13 +110,26 @@ async function bootstrap(): Promise<void> {
     await app.listen(puerto);
   }
 
+  const urlBase = await app.getUrl();
+  const prefijoNormalizado = prefijoApi.replace(/^\/+|\/+$/g, '');
+  const urlSalud = new URL(
+    `${prefijoNormalizado}/sistema/salud`,
+    `${urlBase}/`,
+  ).toString();
+
   console.info(`
 ============================================================
- EcoTrueque Mocoa API
- Entorno: ${entorno}
- URL: ${await app.getUrl()}
- Documentacion: ${await app.getUrl()}/documentacion
- Sistema: ${os.type()} ${os.release()} ${os.arch()}
+ EcoTrueque Mocoa | API iniciada
+ Entorno:              ${entorno}
+ API:                  ${urlBase}/${prefijoNormalizado}
+ Swagger:              ${urlBase}/documentacion
+ Consola WebSocket:    ${urlBase}/consola-ws.html
+ Namespace Socket.IO:  ${urlBase}/tiempo-real
+ CORS REST permitido:  ${origenesCors.join(', ')}
+ Sistema:              ${os.type()} ${os.release()} ${os.arch()}
+
+ Prueba CORS (preflight):
+ npm run probar:cors -- --endpoint ${urlSalud} --permitido <origen-configurado> --rechazado <origen-no-configurado>
 ============================================================
 `);
 }

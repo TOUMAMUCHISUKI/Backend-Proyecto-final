@@ -56,7 +56,10 @@ export const esquemaConfiguracion = Joi.object({
   }),
   ADMIN_NOMBRE: Joi.string().required(),
   ADMIN_BARRIO: Joi.string().required(),
-  ADMIN_TELEFONO: Joi.string().allow('').default(''),
+  ADMIN_TELEFONO: Joi.string()
+    .pattern(/^[0-9]{10}$/)
+    .allow('')
+    .default(''),
   CORREO_ACTIVO: Joi.boolean().default(false),
   CORREO_HOST: Joi.string().required(),
   CORREO_PUERTO: Joi.number().port().default(2525),

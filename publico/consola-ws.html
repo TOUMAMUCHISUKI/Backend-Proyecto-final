@@ -4,73 +4,147 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>EcoTrueque Mocoa | Consola en tiempo real</title>
+    <meta name="theme-color" content="#173d32">
+    <title>EcoTrueque Mocoa | Laboratorio WebSocket</title>
     <style>
       :root {
         color-scheme: light;
-        --selva: #1b4332;
+        --selva: #173d32;
         --hoja: #2d6a4f;
-        --maiz: #e9c46a;
-        --fondo: #f4f8f5;
-        --tinta: #18352a;
-        --borde: #d7e4dc;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --dorado: #d6ad59;
+        --fondo: #f1f5f2;
+        --tinta: #20372d;
+        --suave: #61736a;
+        --borde: #dce7df;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       }
 
       * { box-sizing: border-box; }
       body { margin: 0; background: var(--fondo); color: var(--tinta); }
-      header { padding: 1.5rem max(1rem, calc((100% - 1100px) / 2)); background: var(--selva); color: white; }
-      header h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); }
-      header p { margin: .4rem 0 0; color: #d9e8df; }
-      main { width: min(1100px, calc(100% - 2rem)); margin: 1.5rem auto; display: grid; gap: 1rem; }
-      .panel { padding: 1rem; border: 1px solid var(--borde); border-radius: 12px; background: white; box-shadow: 0 4px 16px #1b43320c; }
-      .panel h2 { margin: 0 0 .8rem; color: var(--selva); font-size: 1.05rem; }
-      .fila { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; }
-      label { display: grid; flex: 1 1 220px; gap: .35rem; font-size: .88rem; font-weight: 650; }
-      input { width: 100%; padding: .65rem .75rem; border: 1px solid #aebfb4; border-radius: 7px; color: var(--tinta); font: inherit; }
-      input:focus { outline: 3px solid #e9c46a88; border-color: var(--hoja); }
-      button { min-height: 42px; padding: .6rem .9rem; border: 0; border-radius: 7px; background: var(--hoja); color: white; font: inherit; font-weight: 700; cursor: pointer; }
-      button:hover { background: var(--selva); }
-      button.secundario { background: #e7efe9; color: var(--selva); }
-      button.alerta { background: #8c3d25; }
-      button:disabled { opacity: .55; cursor: not-allowed; }
-      #estado { font-weight: 700; color: var(--hoja); }
-      .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-      #eventos { height: min(44vh, 440px); overflow: auto; margin: 0; padding: .5rem; border-radius: 8px; background: #10251c; color: #eaf5ee; list-style: none; font: .84rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
-      #eventos li { padding: .4rem .5rem; border-bottom: 1px solid #ffffff18; overflow-wrap: anywhere; }
-      #eventos .marca { color: #a9cbb6; }
-      #eventos .conexion_lista { color: #91e2a8; }
-      #eventos .error_autenticacion, #eventos .error_sala, #eventos .error_mensaje { color: #ff9a8b; }
-      #eventos .nuevo_mensaje { color: #e9c46a; }
-      #eventos .estado_intercambio_actualizado { color: #91d4f0; }
-      #eventos .nuevo_articulo_barrio { color: #c4a8f4; }
-      #eventos .nueva_jornada_acopio, #eventos .acopio_actualizado { color: #9ce0d4; }
-      .ayuda { margin: .5rem 0 0; color: #52685b; font-size: .85rem; }
-      @media (max-width: 600px) {
-        main { width: min(100% - 1rem, 1100px); margin: .75rem auto; }
-        .panel { padding: .8rem; }
+      button, input, select { font: inherit; }
+      .hero { color: #fff; background: var(--selva); border-bottom: 4px solid var(--dorado); }
+      .hero-inner { width: min(1120px, calc(100% - 2rem)); margin: auto; padding: 1.65rem 0 1.8rem; }
+      .marca { display: flex; align-items: center; gap: .75rem; }
+      .isotipo { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: var(--dorado); color: var(--selva); font-size: 1.35rem; font-weight: 850; }
+      .marca-nombre { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: .01em; }
+      .marca-nombre span { color: #e6c982; }
+      .hero-copy { max-width: 720px; margin-top: 1.5rem; }
+      .eyebrow { margin: 0 0 .45rem; color: #e6c982; font-size: .72rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+      .hero h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.45rem); letter-spacing: -.035em; }
+      .hero-copy > p:last-child { margin: .55rem 0 0; color: #d1e0d7; line-height: 1.6; }
+      main { display: grid; width: min(1120px, calc(100% - 2rem)); gap: 1rem; margin: 1.4rem auto 2.5rem; }
+      .panel { min-width: 0; padding: 1.25rem; border: 1px solid var(--borde); border-radius: 14px; background: #fff; box-shadow: 0 8px 24px #173d3208; }
+      .panel-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .8rem; margin-bottom: 1rem; }
+      .panel-heading h2 { margin: 0; color: var(--selva); font-size: 1.08rem; }
+      .panel-heading p { margin: .3rem 0 0; color: var(--suave); font-size: .86rem; line-height: 1.5; }
+      .numero-seccion { display: inline-grid; width: 28px; height: 28px; margin-right: .4rem; place-items: center; border-radius: 8px; background: #eaf2ec; color: var(--hoja); font-size: .78rem; font-weight: 800; vertical-align: middle; }
+      .estado { display: inline-flex; align-items: center; gap: .5rem; padding: .48rem .7rem; border: 1px solid #dfe8e2; border-radius: 999px; background: #f7faf8; color: var(--suave); font-size: .8rem; font-weight: 750; }
+      .estado::before { width: 8px; height: 8px; border-radius: 50%; background: #829188; content: ""; }
+      .estado[data-estado="conectado"] { border-color: #b7ddc2; background: #eff9f1; color: #23613c; }
+      .estado[data-estado="conectado"]::before { background: #38a45a; box-shadow: 0 0 0 3px #38a45a22; }
+      .estado[data-estado="conectando"] { border-color: #f0dfb6; background: #fff9eb; color: #795b17; }
+      .estado[data-estado="conectando"]::before { background: #d6ad59; }
+      .estado[data-estado="error"] { border-color: #efc8c0; background: #fff4f1; color: #923e32; }
+      .estado[data-estado="error"]::before { background: #c65343; }
+      .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      .fila { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; }
+      label { display: grid; flex: 1 1 190px; gap: .38rem; color: #40564a; font-size: .82rem; font-weight: 700; }
+      input, select { width: 100%; min-height: 43px; padding: .63rem .72rem; border: 1px solid #b9c9bf; border-radius: 8px; outline: none; background: #fff; color: var(--tinta); }
+      input:focus, select:focus { border-color: var(--hoja); box-shadow: 0 0 0 3px #2d6a4f20; }
+      input::placeholder { color: #98a69e; }
+      button { min-height: 42px; padding: .62rem .9rem; border: 1px solid transparent; border-radius: 8px; background: var(--hoja); color: #fff; font-size: .84rem; font-weight: 750; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+      button:hover:not(:disabled) { transform: translateY(-1px); background: var(--selva); }
+      button:focus-visible { outline: 3px solid #d6ad5980; outline-offset: 2px; }
+      button.secundario { border-color: #d8e5dc; background: #edf4ef; color: var(--selva); }
+      button.secundario:hover:not(:disabled) { background: #dfece3; }
+      button.peligro { border-color: #f0d7d1; background: #fff5f2; color: #923e32; }
+      button.peligro:hover:not(:disabled) { background: #fbe7e2; }
+      button:disabled { opacity: .58; cursor: not-allowed; }
+      .ayuda { margin: .65rem 0 0; color: var(--suave); font-size: .8rem; line-height: 1.55; }
+      .endpoint { display: flex; flex-wrap: wrap; gap: .55rem 1.3rem; padding: .8rem .95rem; border: 1px solid #e1ebe4; border-radius: 9px; background: #f6f9f7; color: var(--suave); font-size: .79rem; }
+      .endpoint strong { color: var(--selva); }
+      .endpoint code { color: #2d6a4f; overflow-wrap: anywhere; }
+      details { margin-top: 1rem; border-top: 1px solid #e8eee9; padding-top: .8rem; }
+      summary { color: var(--hoja); font-size: .84rem; font-weight: 750; cursor: pointer; }
+      .detalles-login { margin-top: .75rem; }
+      .pasos { display: grid; gap: .5rem; margin: .7rem 0 0; padding-left: 1.2rem; color: var(--suave); font-size: .81rem; line-height: 1.55; }
+      .eventos-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+      .contadores { display: flex; flex-wrap: wrap; gap: .45rem; }
+      .contador { padding: .38rem .58rem; border: 1px solid #e0e9e3; border-radius: 7px; background: #f7faf8; color: #52665a; font-size: .72rem; font-weight: 750; white-space: nowrap; }
+      .contador strong { margin-left: .2rem; color: var(--selva); }
+      .herramientas-feed { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; margin: .95rem 0 .7rem; }
+      .herramientas-feed label { flex: 0 1 180px; }
+      .feed { display: flex; height: min(48vh, 500px); min-height: 260px; flex-direction: column; overflow: auto; margin: 0; padding: .55rem; border: 1px solid #243b31; border-radius: 10px; background: #10251c; list-style: none; }
+      .feed li { display: grid; grid-template-columns: auto minmax(100px, 1fr); gap: .45rem .75rem; padding: .68rem .6rem; border-bottom: 1px solid #ffffff16; font: .78rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .feed li[hidden] { display: none; }
+      .marca-tiempo { color: #a9cbb6; white-space: nowrap; }
+      .feed-contenido { min-width: 0; overflow-wrap: anywhere; color: #dcebe1; }
+      .feed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+      .tipo { padding: .12rem .38rem; border-radius: 4px; background: #ffffff19; color: #d3e2d8; font: 700 .64rem/1.4 system-ui, sans-serif; letter-spacing: .04em; }
+      .tipo-out { background: #274c70; color: #b8ddff; }
+      .tipo-in { background: #23533b; color: #a8edbd; }
+      .tipo-ack { background: #5a4a20; color: #f5d986; }
+      .tipo-error { background: #642e2d; color: #ffb8a9; }
+      .tipo-info { background: #3d4650; color: #d1dce7; }
+      .nombre-evento { color: #f2f7f3; font-weight: 750; }
+      .feed-datos { grid-column: 2; margin: 0; color: #c1d2c7; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .feed-vacio { padding: 1.4rem .8rem; color: #a9cbb6; text-align: center; font: .84rem/1.5 system-ui, sans-serif; }
+      footer { padding: 0 1rem 1.6rem; color: #718078; font-size: .75rem; text-align: center; }
+      @media (max-width: 700px) {
+        .hero-inner, main { width: min(100% - 1rem, 1120px); }
+        .hero-inner { padding: 1.25rem 0 1.45rem; }
+        main { margin-top: .8rem; }
+        .rejilla { grid-template-columns: 1fr; }
+        .panel { padding: 1rem; }
+        .feed li { grid-template-columns: 1fr; gap: .28rem; }
+        .feed-datos { grid-column: 1; }
+        .feed { min-height: 230px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       }
     </style>
   </head>
   <body>
-    <header>
-      <h1>EcoTrueque Mocoa · Tiempo real</h1>
-      <p>Consola de diagnóstico WebSocket · namespace <code>/tiempo-real</code></p>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="marca">
+          <div class="isotipo" aria-hidden="true">E</div>
+          <p class="marca-nombre">EcoTrueque <span>Mocoa</span></p>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow">Laboratorio de integración</p>
+          <h1>Consola de eventos en tiempo real</h1>
+          <p>Conecta un usuario, prueba salas y observa cada emisión y respuesta del canal WebSocket en un registro verificable.</p>
+        </div>
+      </div>
     </header>
+
     <main>
       <section class="panel" aria-labelledby="titulo-conexion">
-        <h2 id="titulo-conexion">Conexión segura</h2>
-        <div class="fila">
+        <div class="panel-heading">
+          <div>
+            <h2 id="titulo-conexion"><span class="numero-seccion">01</span>Conexión</h2>
+            <p>Autentica con un JWT de acceso para usar los eventos protegidos.</p>
+          </div>
+          <span id="estado" class="estado" data-estado="desconectado" role="status" aria-live="polite">Desconectado</span>
+        </div>
+        <div class="endpoint">
+          <span>Namespace <strong><code>/tiempo-real</code></strong></span>
+          <span>Socket.IO <strong><code id="endpoint-ws"></code></strong></span>
+          <span>Login <strong><code>/api/v1/autenticacion/iniciar-sesion</code></strong></span>
+        </div>
+        <div class="fila" style="margin-top:.9rem">
           <label>JWT de acceso
-            <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Pega el JWT; solo se conserva en esta pestaña">
+            <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Pega aquí el tokenAcceso">
           </label>
           <button id="conectar">Conectar</button>
-          <button id="sin-token" class="alerta">Probar sin token</button>
+          <button id="sin-token" class="peligro">Probar rechazo sin token</button>
           <button id="desconectar" class="secundario" disabled>Desconectar</button>
         </div>
-        <details style="margin-top: .8rem">
-          <summary>Iniciar sesión en esta API</summary>
-          <div class="fila" style="margin-top: .6rem">
+        <details>
+          <summary>Iniciar sesión y obtener JWT desde esta consola</summary>
+          <div class="fila detalles-login">
             <label>Correo
               <input id="correo" type="email" autocomplete="username">
             </label>
@@ -79,52 +153,105 @@
             </label>
             <button id="iniciar-sesion" class="secundario">Obtener JWT</button>
           </div>
-          <p class="ayuda">Las credenciales y el JWT no se guardan en almacenamiento persistente.</p>
+          <p class="ayuda">Credenciales y JWT permanecen solo en la memoria de esta pestaña; no se guardan en almacenamiento persistente.</p>
         </details>
-        <p>Estado: <span id="estado" role="status" aria-live="polite">Desconectado</span></p>
       </section>
 
       <div class="rejilla">
         <section class="panel" aria-labelledby="titulo-salas">
-          <h2 id="titulo-salas">Salas</h2>
+          <div class="panel-heading">
+            <div>
+              <h2 id="titulo-salas"><span class="numero-seccion">02</span>Suscribirse a una sala</h2>
+              <p>Los ACK confirman si el servidor aceptó la suscripción.</p>
+            </div>
+          </div>
           <div class="fila">
             <label>ID de intercambio
-              <input id="intercambio-id" type="number" min="1" step="1" inputmode="numeric">
+              <input id="intercambio-id" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 12">
             </label>
-            <button id="unirse-intercambio" class="secundario">Unirse</button>
+            <button id="unirse-intercambio" class="secundario">Unirse al intercambio</button>
           </div>
-          <div class="fila" style="margin-top: .65rem">
+          <div class="fila" style="margin-top:.7rem">
             <label>Barrio
               <input id="barrio" maxlength="100" placeholder="Olímpico">
             </label>
-            <button id="unirse-barrio" class="secundario">Unirse</button>
+            <button id="unirse-barrio" class="secundario">Unirse al barrio</button>
           </div>
-          <p class="ayuda">El servidor valida la participación antes de admitir a una sala de intercambio.</p>
+          <p class="ayuda">Para salas de intercambio, el usuario debe participar en ese intercambio. Los nombres de barrio se normalizan en el servidor.</p>
         </section>
 
         <section class="panel" aria-labelledby="titulo-chat">
-          <h2 id="titulo-chat">Chat del intercambio</h2>
+          <div class="panel-heading">
+            <div>
+              <h2 id="titulo-chat"><span class="numero-seccion">03</span>Enviar mensaje</h2>
+              <p>Envía un mensaje a la sala del intercambio indicado.</p>
+            </div>
+          </div>
           <div class="fila">
             <label>Mensaje (máximo 500 caracteres)
-              <input id="mensaje" maxlength="500" autocomplete="off">
+              <input id="mensaje" maxlength="500" autocomplete="off" placeholder="Escribe un mensaje para la otra persona">
             </label>
-            <button id="enviar-mensaje">Enviar</button>
+            <button id="enviar-mensaje">Emitir evento</button>
           </div>
+          <p class="ayuda">El servidor guarda el mensaje y difunde <code>nuevo_mensaje</code> a los miembros autorizados de la sala.</p>
         </section>
       </div>
 
       <section class="panel" aria-labelledby="titulo-eventos">
-        <h2 id="titulo-eventos">Eventos en vivo</h2>
-        <ol id="eventos" aria-live="polite" aria-relevant="additions"></ol>
+        <div class="panel-heading">
+          <div>
+            <h2 id="titulo-eventos"><span class="numero-seccion">04</span>Registro del flujo</h2>
+            <p>Entradas, salidas, confirmaciones y errores aparecen aquí en orden cronológico.</p>
+          </div>
+          <div class="contadores" aria-label="Contadores de eventos">
+            <span class="contador">Salientes <strong id="contador-out">0</strong></span>
+            <span class="contador">Entrantes <strong id="contador-in">0</strong></span>
+            <span class="contador">ACK <strong id="contador-ack">0</strong></span>
+            <span class="contador">Errores <strong id="contador-error">0</strong></span>
+          </div>
+        </div>
+        <div class="eventos-cabecera">
+          <p class="ayuda" style="margin:0">Los datos se insertan como texto para evitar interpretar contenido como HTML.</p>
+        </div>
+        <div class="herramientas-feed">
+          <label>Filtrar registro
+            <select id="filtro">
+              <option value="todos">Todos los eventos</option>
+              <option value="out">Salientes del navegador</option>
+              <option value="in">Entrantes del servidor</option>
+              <option value="ack">ACK / respuestas</option>
+              <option value="error">Errores</option>
+              <option value="info">Estado y diagnóstico</option>
+            </select>
+          </label>
+          <button id="limpiar" class="secundario">Limpiar registro</button>
+        </div>
+        <ol id="eventos" class="feed" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="titulo-guia">
+        <div class="panel-heading">
+          <div>
+            <h2 id="titulo-guia">Secuencia rápida de prueba</h2>
+            <p>Ejecuta estos pasos en orden para observar el ciclo completo.</p>
+          </div>
+        </div>
+        <ol class="pasos">
+          <li>Inicia sesión aquí o pega un <code>tokenAcceso</code> vigente y pulsa <strong>Conectar</strong>; debe llegar <code>conexion_lista</code>.</li>
+          <li>Ingresa un ID de intercambio del que el usuario sea participante y pulsa <strong>Unirse al intercambio</strong>; revisa el evento saliente y su ACK.</li>
+          <li>Envía un mensaje; el registro mostrará <code>enviar_mensaje</code> saliente y el evento <code>nuevo_mensaje</code> cuando lo difunda el servidor.</li>
+          <li>Prueba el acceso sin JWT para comprobar <code>error_autenticacion</code>; los rechazos aparecen en rojo.</li>
+        </ol>
       </section>
     </main>
+    <footer>EcoTrueque Mocoa · Consola de diagnóstico para desarrollo y pruebas</footer>
     <script src="/socket.io/socket.io.js"></script>
     <script>
       (() => {
         const $ = (id) => document.getElementById(id);
         const estado = $('estado');
         const lista = $('eventos');
-        const eventos = [
+        const nombresEventos = [
           'conexion_lista',
           'error_autenticacion',
           'error_sala',
@@ -135,47 +262,128 @@
           'nueva_jornada_acopio',
           'acopio_actualizado',
         ];
+        const contadores = { out: 0, in: 0, ack: 0, error: 0 };
         let socket = null;
+        $('endpoint-ws').textContent = `${window.location.origin}/tiempo-real`;
 
-        function registrar(nombre, datos) {
+        function actualizarContadores() {
+          Object.entries(contadores).forEach(([tipo, cantidad]) => {
+            $(`contador-${tipo}`).textContent = String(cantidad);
+          });
+        }
+
+        function registrar(tipo, nombre, datos) {
           const fila = document.createElement('li');
-          const marca = document.createElement('span');
-          marca.className = 'marca';
-          marca.textContent = `[${new Date().toLocaleTimeString()}] `;
-          const cuerpo = document.createElement('span');
-          cuerpo.className = nombre;
-          cuerpo.textContent = `${nombre}: ${JSON.stringify(datos ?? {})}`;
-          fila.append(marca, cuerpo);
+          fila.dataset.tipo = tipo;
+          const marca = document.createElement('time');
+          marca.className = 'marca-tiempo';
+          marca.dateTime = new Date().toISOString();
+          marca.textContent = `[${new Date().toLocaleTimeString()}]`;
+
+          const contenido = document.createElement('div');
+          contenido.className = 'feed-contenido';
+          const meta = document.createElement('div');
+          meta.className = 'feed-meta';
+          const etiqueta = document.createElement('span');
+          etiqueta.className = `tipo tipo-${tipo}`;
+          etiqueta.textContent = {
+            out: 'SALIENTE',
+            in: 'ENTRANTE',
+            ack: 'ACK',
+            error: 'ERROR',
+            info: 'INFO',
+          }[tipo] || tipo.toUpperCase();
+          const evento = document.createElement('span');
+          evento.className = 'nombre-evento';
+          evento.textContent = nombre;
+          meta.append(etiqueta, evento);
+          const detalle = document.createElement('pre');
+          detalle.className = 'feed-datos';
+          try {
+            detalle.textContent = JSON.stringify(datos ?? {}, null, 2);
+          } catch {
+            detalle.textContent = String(datos);
+          }
+          contenido.append(meta, detalle);
+          fila.append(marca, contenido);
           lista.prepend(fila);
+
+          if (Object.prototype.hasOwnProperty.call(contadores, tipo)) {
+            contadores[tipo] += 1;
+            actualizarContadores();
+          }
+          fila.hidden = $('filtro').value !== 'todos' && $('filtro').value !== tipo;
           while (lista.children.length > 200) lista.lastElementChild.remove();
         }
 
+        function cambiarEstado(texto, tipo) {
+          estado.textContent = texto;
+          estado.dataset.estado = tipo;
+          $('desconectar').disabled = tipo !== 'conectado';
+        }
+
         function configurarEventos(conexion) {
-          eventos.forEach((nombre) => conexion.on(nombre, (datos) => registrar(nombre, datos)));
+          nombresEventos.forEach((nombre) => {
+            conexion.on(nombre, (datos) => {
+              const esError = nombre.startsWith('error_');
+              registrar(esError ? 'error' : 'in', nombre, datos);
+            });
+          });
           conexion.on('connect', () => {
-            estado.textContent = 'Conectado';
-            $('desconectar').disabled = false;
+            cambiarEstado('Conectado', 'conectado');
+            registrar('info', 'connect', {
+              socketId: conexion.id,
+              transporte: conexion.io.engine.transport.name,
+            });
           });
           conexion.on('disconnect', (motivo) => {
-            estado.textContent = `Desconectado (${motivo})`;
-            $('desconectar').disabled = true;
+            cambiarEstado(`Desconectado (${motivo})`, 'desconectado');
+            registrar('info', 'disconnect', { motivo });
           });
           conexion.on('connect_error', (error) => {
-            estado.textContent = 'Conexión rechazada';
-            registrar('error_autenticacion', { mensaje: error.message });
+            cambiarEstado('Conexión rechazada', 'error');
+            registrar('error', 'connect_error', { mensaje: error.message });
           });
         }
 
         function conectar(token) {
+          if (typeof window.io !== 'function') {
+            cambiarEstado('Cliente Socket.IO no disponible', 'error');
+            registrar('error', 'socketio_no_disponible', {
+              mensaje: 'Abre esta consola desde el servidor de la API para cargar el cliente de Socket.IO.',
+            });
+            return;
+          }
           if (socket) socket.disconnect();
-          const auth = token ? { token } : {};
+          cambiarEstado('Conectando…', 'conectando');
+          registrar('info', 'connect_attempt', {
+            namespace: '/tiempo-real',
+            autenticacion: token ? 'JWT proporcionado' : 'sin JWT',
+          });
           socket = window.io(`${window.location.origin}/tiempo-real`, {
-            auth,
+            auth: token ? { token } : {},
             reconnection: false,
             timeout: 5000,
           });
           configurarEventos(socket);
-          estado.textContent = 'Conectando…';
+        }
+
+        function emitir(nombre, datos, esperaConfirmacion) {
+          if (!socket || !socket.connected) {
+            registrar('error', 'accion_no_enviada', {
+              evento: nombre,
+              mensaje: 'Conecta primero la consola con un JWT válido.',
+            });
+            return;
+          }
+          registrar('out', nombre, datos);
+          if (esperaConfirmacion) {
+            socket.emit(nombre, datos, (respuesta) => {
+              registrar('ack', `${nombre}:ack`, respuesta);
+            });
+            return;
+          }
+          socket.emit(nombre, datos);
         }
 
         $('conectar').addEventListener('click', () => {
@@ -199,13 +407,15 @@
             });
             const resultado = await respuesta.json();
             if (!respuesta.ok || typeof resultado.tokenAcceso !== 'string') {
-              throw new Error('No fue posible iniciar sesión.');
+              throw new Error('No fue posible iniciar sesión. Revisa las credenciales y la respuesta de la API.');
             }
             $('token').value = resultado.tokenAcceso;
             $('contrasena').value = '';
-            registrar('conexion_lista', { mensaje: 'JWT recibido en memoria.' });
+            registrar('info', 'login_completado', {
+              mensaje: 'JWT recibido y conservado solo en memoria.',
+            });
           } catch (error) {
-            registrar('error_autenticacion', {
+            registrar('error', 'login_error', {
               mensaje: error instanceof Error ? error.message : 'Error de autenticación.',
             });
           } finally {
@@ -214,26 +424,51 @@
         });
         $('unirse-intercambio').addEventListener('click', () => {
           const intercambioId = Number($('intercambio-id').value);
-          if (!Number.isSafeInteger(intercambioId) || intercambioId < 1 || !socket) return;
-          socket.emit('unirse_sala_intercambio', { intercambioId }, (respuesta) => {
-            registrar('conexion_lista', respuesta);
-          });
+          if (!Number.isSafeInteger(intercambioId) || intercambioId < 1) {
+            registrar('error', 'entrada_invalida', {
+              campo: 'intercambioId',
+              mensaje: 'Ingresa un ID entero mayor que cero.',
+            });
+            return;
+          }
+          emitir('unirse_sala_intercambio', { intercambioId }, true);
         });
         $('unirse-barrio').addEventListener('click', () => {
-          if (!socket) return;
-          socket.emit('unirse_sala_barrio', { barrio: $('barrio').value }, (respuesta) => {
-            registrar('conexion_lista', respuesta);
-          });
+          emitir('unirse_sala_barrio', { barrio: $('barrio').value }, true);
         });
         $('enviar-mensaje').addEventListener('click', () => {
           const intercambioId = Number($('intercambio-id').value);
-          const contenido = $('mensaje').value;
-          if (!socket || !Number.isSafeInteger(intercambioId) || intercambioId < 1) return;
-          socket.emit('enviar_mensaje', { intercambioId, contenido });
+          if (!Number.isSafeInteger(intercambioId) || intercambioId < 1) {
+            registrar('error', 'entrada_invalida', {
+              campo: 'intercambioId',
+              mensaje: 'Ingresa un ID entero mayor que cero.',
+            });
+            return;
+          }
+          emitir(
+            'enviar_mensaje',
+            { intercambioId, contenido: $('mensaje').value },
+            true,
+          );
           $('mensaje').value = '';
         });
         $('mensaje').addEventListener('keydown', (evento) => {
-          if (evento.key === 'Enter') $('enviar-mensaje').click();
+          if (evento.key === 'Enter') {
+            evento.preventDefault();
+            $('enviar-mensaje').click();
+          }
+        });
+        $('filtro').addEventListener('change', () => {
+          Array.from(lista.children).forEach((fila) => {
+            fila.hidden = $('filtro').value !== 'todos' && $('filtro').value !== fila.dataset.tipo;
+          });
+        });
+        $('limpiar').addEventListener('click', () => {
+          lista.replaceChildren();
+          Object.keys(contadores).forEach((tipo) => {
+            contadores[tipo] = 0;
+          });
+          actualizarContadores();
         });
       })();
     </script>

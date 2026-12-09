@@ -1,5 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class RegistroDto {
   @ApiProperty({ example: 'vecino@ecotrueque.co' })
@@ -23,9 +30,17 @@ export class RegistroDto {
   @MaxLength(100)
   barrio!: string;
 
-  @ApiPropertyOptional({ example: '3001234567' })
+  @ApiPropertyOptional({
+    example: '3001234567',
+    minLength: 10,
+    maxLength: 10,
+    pattern: '^[0-9]{10}$',
+    description: 'Diez dígitos, sin espacios ni indicativo +57.',
+  })
   @IsOptional()
   @IsString()
-  @MaxLength(30)
+  @Matches(/^[0-9]{10}$/, {
+    message: 'telefono debe contener exactamente 10 dígitos.',
+  })
   telefono?: string;
 }
