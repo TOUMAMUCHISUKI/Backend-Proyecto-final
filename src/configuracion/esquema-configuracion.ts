@@ -33,6 +33,11 @@ export const esquemaConfiguracion = Joi.object({
   BD_USUARIO: Joi.string().required(),
   BD_CONTRASENA: Joi.string().allow('').default(''),
   BD_NOMBRE: Joi.string().required(),
+  BD_TLS_CA: Joi.string().when('NODE_ENV', {
+    is: 'test',
+    then: Joi.string().min(1),
+    otherwise: Joi.forbidden(),
+  }),
   BD_POOL_LIMITE: Joi.number().integer().min(1).default(10),
   BD_SINCRONIZAR: Joi.boolean().default(false),
   BD_LOGS: Joi.boolean().default(false),
@@ -51,7 +56,10 @@ export const esquemaConfiguracion = Joi.object({
   }),
   ADMIN_NOMBRE: Joi.string().required(),
   ADMIN_BARRIO: Joi.string().required(),
-  ADMIN_TELEFONO: Joi.string().allow('').default(''),
+  ADMIN_TELEFONO: Joi.string()
+    .pattern(/^[0-9]{10}$/)
+    .allow('')
+    .default(''),
   CORREO_ACTIVO: Joi.boolean().default(false),
   CORREO_HOST: Joi.string().required(),
   CORREO_PUERTO: Joi.number().port().default(2525),
@@ -60,6 +68,7 @@ export const esquemaConfiguracion = Joi.object({
   CORREO_CONTRASENA: Joi.string().allow('').default(''),
   CORREO_REMITENTE: Joi.string().required(),
   WS_PRUEBA_ARRANQUE: Joi.boolean().default(false),
+  WS_TEST_WRITE_ENABLED: Joi.boolean().default(false),
 });
 
 export function validarConfiguracion(

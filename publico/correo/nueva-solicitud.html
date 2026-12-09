@@ -1,10 +1,52 @@
 <!doctype html>
 <html lang="es">
-<body style="margin:0;padding:24px;background:#F4F8F5;color:#1F2933;font-family:Arial,sans-serif;">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:auto;background:#ffffff;border-radius:12px;overflow:hidden;">
-<tr><td style="background:#1B4332;padding:20px;text-align:center;color:#ffffff;"><img src="cid:ecotrueque-banner@mocoa" alt="EcoTrueque Mocoa" width="260" style="display:block;margin:auto;border:0;max-width:100%;"></td></tr>
-<tr><td style="padding:28px;"><h1 style="color:#1B4332;margin-top:0;">Nueva solicitud de intercambio</h1>
-<p>Hola {{nombreDueno}}, <strong>{{nombreSolicitante}}</strong> esta interesado en tu articulo <strong>{{tituloArticulo}}</strong>.</p>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="12" style="background:#F4F8F5;border-left:4px solid #E9C46A;"><tr><td>{{mensajeInicial}}</td></tr></table>
-</td></tr><tr><td style="padding:16px;text-align:center;background:#F4F8F5;color:#1F2933;font-size:12px;border-top:3px solid #E9C46A;">EcoTrueque Mocoa</td></tr>
-</table></body></html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nueva solicitud | EcoTrueque Mocoa</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f1f5f2;color:#23372f;font-family:Arial,Helvetica,sans-serif;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Un vecino está interesado en uno de tus artículos publicados.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f2;">
+      <tr>
+        <td align="center" style="padding:34px 14px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;background-color:#ffffff;border:1px solid #dfe8e2;border-radius:16px;overflow:hidden;">
+            <tr>
+              <td style="padding:28px 34px;background-color:#173d32;border-bottom:4px solid #d6ad59;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td valign="middle" style="width:42px;height:42px;border-radius:50%;background-color:#d6ad59;color:#173d32;text-align:center;font-size:22px;font-weight:bold;">E</td>
+                    <td valign="middle" style="padding-left:12px;color:#ffffff;font-size:20px;font-weight:bold;">EcoTrueque <span style="color:#e6c982;">Mocoa</span></td>
+                  </tr>
+                </table>
+                <p style="margin:20px 0 0;color:#c9d9d0;font-size:11px;font-weight:bold;letter-spacing:1.6px;">OPORTUNIDAD DE INTERCAMBIO</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:38px 34px 32px;">
+                <p style="margin:0 0 10px;color:#2d6a4f;font-size:12px;font-weight:bold;letter-spacing:1.4px;">NUEVA SOLICITUD</p>
+                <h1 style="margin:0 0 15px;color:#173d32;font-size:28px;line-height:1.25;">Hola, {{nombreDueno}}</h1>
+                <p style="margin:0 0 22px;color:#53645c;font-size:15px;line-height:1.7;"><strong style="color:#173d32;">{{nombreSolicitante}}</strong> está interesado en tu artículo <strong style="color:#173d32;">{{tituloArticulo}}</strong>.</p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#fffaf0;border-left:4px solid #d6ad59;border-radius:0 10px 10px 0;">
+                  <tr>
+                    <td style="padding:19px 21px;">
+                      <p style="margin:0 0 8px;color:#88713b;font-size:11px;font-weight:bold;letter-spacing:1px;">MENSAJE INICIAL</p>
+                      <p style="margin:0;color:#394b42;font-size:15px;line-height:1.7;">{{mensajeInicial}}</p>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:22px 0 0;color:#53645c;font-size:14px;line-height:1.7;">Revisa la solicitud en EcoTrueque Mocoa y, si estás de acuerdo, acéptala para coordinar con el otro vecino.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 34px;background-color:#f4f8f5;border-top:1px solid #e1ebe4;color:#75847c;font-size:12px;line-height:1.6;">
+                <strong style="color:#173d32;">EcoTrueque Mocoa</strong><br>
+                Más conexiones locales, más oportunidades para compartir.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

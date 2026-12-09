@@ -18,7 +18,8 @@
     "migracion:ejecutar": "npm run typeorm -- migration:run",
     "migracion:revertir": "npm run typeorm -- migration:revert",
     "semilla:ejecutar": "ts-node -r tsconfig-paths/register src/base-datos/semillas/ejecutar-semilla.ts",
-    "probar:ws": "ts-node -r tsconfig-paths/register scripts/probar-ws-consola.ts"
+    "probar:ws": "ts-node -r tsconfig-paths/register scripts/probar-ws-consola.ts",
+    "probar:cors": "ts-node -r tsconfig-paths/register scripts/probar-cors.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.20",

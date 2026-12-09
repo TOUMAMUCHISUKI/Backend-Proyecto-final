@@ -32,6 +32,19 @@ describe('GuardiaRoles', () => {
     ).toBe(true);
   });
 
+  it('evalúa roles nuevos declarados mediante @Roles', () => {
+    Reflect.defineMetadata(
+      CLAVE_ROLES,
+      [RolUsuario.GESTOR_ACOPIO],
+      manejador,
+    );
+
+    expect(
+      guardia.canActivate(crearContexto(RolUsuario.GESTOR_ACOPIO)),
+    ).toBe(true);
+    expect(guardia.canActivate(crearContexto(RolUsuario.USUARIO))).toBe(false);
+  });
+
   it('rechaza roles distintos y solicitudes sin usuario', () => {
     expect(guardia.canActivate(crearContexto(RolUsuario.USUARIO))).toBe(false);
     expect(guardia.canActivate(crearContexto())).toBe(false);

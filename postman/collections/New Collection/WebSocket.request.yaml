@@ -1,0 +1,27 @@
+$kind: socket.io-request
+description: ""
+url: ws://localhost:3000/tiempo-real
+headers:
+  Authorization: "{{json_web_token_07js}}"
+events:
+  - name: conexion_lista
+    description: ""
+    subscribeOnConnect: true
+  - name: nuevo_mensaje
+    description: ""
+    subscribeOnConnect: true
+  - name: error_autenticacion
+    description: ""
+    subscribeOnConnect: true
+  - name: error_sala
+    description: ""
+    subscribeOnConnect: true
+  - name: error_mensaje
+    description: ""
+    subscribeOnConnect: true
+  - name: enviar_mensaje
+    description: ""
+    subscribeOnConnect: true
+settings: {}
+messages: .resources/WebSocket.resources/messages
+order: 1796857176824

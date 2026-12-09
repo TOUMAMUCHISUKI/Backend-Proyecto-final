@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#173d32">
+    <title>EcoTrueque Mocoa | Laboratorio WebSocket</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --selva: #173d32;
+        --hoja: #2d6a4f;
+        --dorado: #d6ad59;
+        --fondo: #f1f5f2;
+        --tinta: #20372d;
+        --suave: #61736a;
+        --borde: #dce7df;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--fondo); color: var(--tinta); }
+      button, input, select { font: inherit; }
+      .hero { color: #fff; background: var(--selva); border-bottom: 4px solid var(--dorado); }
+      .hero-inner { width: min(1120px, calc(100% - 2rem)); margin: auto; padding: 1.65rem 0 1.8rem; }
+      .marca { display: flex; align-items: center; gap: .75rem; }
+      .isotipo { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: var(--dorado); color: var(--selva); font-size: 1.35rem; font-weight: 850; }
+      .marca-nombre { margin: 0; font-size: 1.05rem; font-weight: 800; letter-spacing: .01em; }
+      .marca-nombre span { color: #e6c982; }
+      .hero-copy { max-width: 720px; margin-top: 1.5rem; }
+      .eyebrow { margin: 0 0 .45rem; color: #e6c982; font-size: .72rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+      .hero h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.45rem); letter-spacing: -.035em; }
+      .hero-copy > p:last-child { margin: .55rem 0 0; color: #d1e0d7; line-height: 1.6; }
+      main { display: grid; width: min(1120px, calc(100% - 2rem)); gap: 1rem; margin: 1.4rem auto 2.5rem; }
+      .panel { min-width: 0; padding: 1.25rem; border: 1px solid var(--borde); border-radius: 14px; background: #fff; box-shadow: 0 8px 24px #173d3208; }
+      .panel-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .8rem; margin-bottom: 1rem; }
+      .panel-heading h2 { margin: 0; color: var(--selva); font-size: 1.08rem; }
+      .panel-heading p { margin: .3rem 0 0; color: var(--suave); font-size: .86rem; line-height: 1.5; }
+      .numero-seccion { display: inline-grid; width: 28px; height: 28px; margin-right: .4rem; place-items: center; border-radius: 8px; background: #eaf2ec; color: var(--hoja); font-size: .78rem; font-weight: 800; vertical-align: middle; }
+      .estado { display: inline-flex; align-items: center; gap: .5rem; padding: .48rem .7rem; border: 1px solid #dfe8e2; border-radius: 999px; background: #f7faf8; color: var(--suave); font-size: .8rem; font-weight: 750; }
+      .estado::before { width: 8px; height: 8px; border-radius: 50%; background: #829188; content: ""; }
+      .estado[data-estado="conectado"] { border-color: #b7ddc2; background: #eff9f1; color: #23613c; }
+      .estado[data-estado="conectado"]::before { background: #38a45a; box-shadow: 0 0 0 3px #38a45a22; }
+      .estado[data-estado="conectando"] { border-color: #f0dfb6; background: #fff9eb; color: #795b17; }
+      .estado[data-estado="conectando"]::before { background: #d6ad59; }
+      .estado[data-estado="error"] { border-color: #efc8c0; background: #fff4f1; color: #923e32; }
+      .estado[data-estado="error"]::before { background: #c65343; }
+      .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      .fila { display: flex; flex-wrap: wrap; align-items: end; gap: .7rem; }
+      label { display: grid; flex: 1 1 190px; gap: .38rem; color: #40564a; font-size: .82rem; font-weight: 700; }
+      input, select { width: 100%; min-height: 43px; padding: .63rem .72rem; border: 1px solid #b9c9bf; border-radius: 8px; outline: none; background: #fff; color: var(--tinta); }
+      input:focus, select:focus { border-color: var(--hoja); box-shadow: 0 0 0 3px #2d6a4f20; }
+      input::placeholder { color: #98a69e; }
+      button { min-height: 42px; padding: .62rem .9rem; border: 1px solid transparent; border-radius: 8px; background: var(--hoja); color: #fff; font-size: .84rem; font-weight: 750; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+      button:hover:not(:disabled) { transform: translateY(-1px); background: var(--selva); }
+      button:focus-visible { outline: 3px solid #d6ad5980; outline-offset: 2px; }
+      button.secundario { border-color: #d8e5dc; background: #edf4ef; color: var(--selva); }
+      button.secundario:hover:not(:disabled) { background: #dfece3; }
+      button.peligro { border-color: #f0d7d1; background: #fff5f2; color: #923e32; }
+      button.peligro:hover:not(:disabled) { background: #fbe7e2; }
+      button:disabled { opacity: .58; cursor: not-allowed; }
+      .ayuda { margin: .65rem 0 0; color: var(--suave); font-size: .8rem; line-height: 1.55; }
+      .endpoint { display: flex; flex-wrap: wrap; gap: .55rem 1.3rem; padding: .8rem .95rem; border: 1px solid #e1ebe4; border-radius: 9px; background: #f6f9f7; color: var(--suave); font-size: .79rem; }
+      .endpoint strong { color: var(--selva); }
+      .endpoint code { color: #2d6a4f; overflow-wrap: anywhere; }
+      details { margin-top: 1rem; border-top: 1px solid #e8eee9; padding-top: .8rem; }
+      summary { color: var(--hoja); font-size: .84rem; font-weight: 750; cursor: pointer; }
+      .detalles-login { margin-top: .75rem; }
+      .pasos { display: grid; gap: .5rem; margin: .7rem 0 0; padding-left: 1.2rem; color: var(--suave); font-size: .81rem; line-height: 1.55; }
+      .eventos-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+      .contadores { display: flex; flex-wrap: wrap; gap: .45rem; }
+      .contador { padding: .38rem .58rem; border: 1px solid #e0e9e3; border-radius: 7px; background: #f7faf8; color: #52665a; font-size: .72rem; font-weight: 750; white-space: nowrap; }
+      .contador strong { margin-left: .2rem; color: var(--selva); }
+      .herramientas-feed { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; margin: .95rem 0 .7rem; }
+      .herramientas-feed label { flex: 0 1 180px; }
+      .feed { display: flex; height: min(48vh, 500px); min-height: 260px; flex-direction: column; overflow: auto; margin: 0; padding: .55rem; border: 1px solid #243b31; border-radius: 10px; background: #10251c; list-style: none; }
+      .feed li { display: grid; grid-template-columns: auto minmax(100px, 1fr); gap: .45rem .75rem; padding: .68rem .6rem; border-bottom: 1px solid #ffffff16; font: .78rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .feed li[hidden] { display: none; }
+      .marca-tiempo { color: #a9cbb6; white-space: nowrap; }
+      .feed-contenido { min-width: 0; overflow-wrap: anywhere; color: #dcebe1; }
+      .feed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+      .tipo { padding: .12rem .38rem; border-radius: 4px; background: #ffffff19; color: #d3e2d8; font: 700 .64rem/1.4 system-ui, sans-serif; letter-spacing: .04em; }
+      .tipo-out { background: #274c70; color: #b8ddff; }
+      .tipo-in { background: #23533b; color: #a8edbd; }
+      .tipo-ack { background: #5a4a20; color: #f5d986; }
+      .tipo-error { background: #642e2d; color: #ffb8a9; }
+      .tipo-info { background: #3d4650; color: #d1dce7; }
+      .nombre-evento { color: #f2f7f3; font-weight: 750; }
+      .feed-datos { grid-column: 2; margin: 0; color: #c1d2c7; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .feed-vacio { padding: 1.4rem .8rem; color: #a9cbb6; text-align: center; font: .84rem/1.5 system-ui, sans-serif; }
+      .acciones-token { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; }
+      .estado-login { min-height: 1.3rem; margin: .55rem 0 0; color: var(--suave); font-size: .82rem; }
+      .pestanas { display: flex; flex-wrap: wrap; gap: .5rem; border-bottom: 1px solid var(--borde); }
+      .pestana { min-height: 40px; margin-bottom: -1px; border: 1px solid transparent; border-bottom-color: var(--borde); border-radius: 8px 8px 0 0; background: transparent; color: var(--suave); }
+      .pestana:hover:not(:disabled) { transform: none; background: #edf4ef; color: var(--selva); }
+      .pestana[aria-selected="true"] { border-color: var(--borde); border-bottom-color: #fff; background: #fff; color: var(--selva); }
+      .lista-mensajes { display: grid; max-height: 52vh; min-height: 220px; gap: .65rem; overflow: auto; margin: 0; padding: .25rem; list-style: none; }
+      .mensaje-chat { padding: .8rem .9rem; border: 1px solid var(--borde); border-radius: 10px; background: #f8faf8; }
+      .mensaje-chat.propio { border-color: #c9e2d0; background: #f0f8f2; }
+      .mensaje-chat header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; color: var(--suave); font-size: .76rem; }
+      .mensaje-chat strong { color: var(--selva); }
+      .mensaje-chat p { margin: .45rem 0 0; color: var(--tinta); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .mensajes-vacio { padding: 1.5rem .8rem; color: var(--suave); text-align: center; }
+      footer { padding: 0 1rem 1.6rem; color: #718078; font-size: .75rem; text-align: center; }
+      @media (max-width: 700px) {
+        .hero-inner, main { width: min(100% - 1rem, 1120px); }
+        .hero-inner { padding: 1.25rem 0 1.45rem; }
+        main { margin-top: .8rem; }
+        .rejilla { grid-template-columns: 1fr; }
+        .panel { padding: 1rem; }
+        .feed li { grid-template-columns: 1fr; gap: .28rem; }
+        .feed-datos { grid-column: 1; }
+        .feed { min-height: 230px; }
+        .acciones-token > button { flex: 1 1 auto; }
+        .lista-mensajes { max-height: 55vh; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="marca">
+          <div class="isotipo" aria-hidden="true">E</div>
+          <p class="marca-nombre">EcoTrueque <span>Mocoa</span></p>
+        </div>
+        <div class="hero-copy">
+          <p class="eyebrow">Laboratorio de integración</p>
+          <h1>Consola de eventos en tiempo real</h1>
+          <p>Conecta un usuario, prueba salas y observa cada emisión y respuesta del canal WebSocket en un registro verificable.</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="titulo-conexion">
+        <div class="panel-heading">
+          <div>
+            <h2 id="titulo-conexion"><span class="numero-seccion">01</span>Conexión</h2>
+            <p>Autentica con un JWT de acceso para usar los eventos protegidos.</p>
+          </div>
+          <span id="estado" class="estado" data-estado="desconectado" role="status" aria-live="polite">Desconectado</span>
+        </div>
+        <div class="endpoint">
+          <span>Namespace <strong><code>/tiempo-real</code></strong></span>
+          <span>Socket.IO <strong><code id="endpoint-ws"></code></strong></span>
+          <span>Login <strong><code>/api/v1/autenticacion/iniciar-sesion</code></strong></span>
+        </div>
+        <div class="fila" style="margin-top:.9rem">
+          <label>JWT de acceso
+            <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="Se completará al iniciar sesión">
+          </label>
+          <div class="acciones-token">
+            <button id="mostrar-token" type="button" class="secundario" aria-pressed="false">Mostrar token</button>
+            <button id="copiar-token" type="button" class="secundario">Copiar token</button>
+            <button id="conectar" type="button">Conectar</button>
+            <button id="sin-token" type="button" class="peligro">Probar rechazo sin token</button>
+            <button id="desconectar" type="button" class="secundario" disabled>Desconectar</button>
+          </div>
+        </div>
+        <details open>
+          <summary>Iniciar sesión desde esta consola</summary>
+          <div class="fila detalles-login">
+            <label>Correo
+              <input id="correo" type="email" autocomplete="username">
+            </label>
+            <label>Contraseña
+              <input id="contrasena" type="password" autocomplete="current-password">
+            </label>
+            <button id="mostrar-contrasena" type="button" class="secundario" aria-pressed="false">Mostrar contraseña</button>
+            <button id="iniciar-sesion" type="button">Iniciar sesión y conectar</button>
+          </div>
+          <p id="estado-login" class="estado-login" role="status" aria-live="polite"></p>
+          <p class="ayuda">Las credenciales y el JWT permanecen solo en la memoria de esta pestaña; no se guardan en almacenamiento persistente.</p>
+        </details>
+      </section>
+
+      <div class="rejilla">
+        <section class="panel" aria-labelledby="titulo-salas">
+          <div class="panel-heading">
+            <div>
+              <h2 id="titulo-salas"><span class="numero-seccion">02</span>Suscribirse a una sala</h2>
+              <p>Los ACK confirman si el servidor aceptó la suscripción.</p>
+            </div>
+          </div>
+          <div class="fila">
+            <label>ID de intercambio
+              <input id="intercambio-id" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 12">
+            </label>
+            <button id="unirse-intercambio" class="secundario">Unirse al intercambio</button>
+          </div>
+          <div class="fila" style="margin-top:.7rem">
+            <label>Barrio
+              <input id="barrio" maxlength="100" placeholder="Olímpico">
+            </label>
+            <button id="unirse-barrio" class="secundario">Unirse al barrio</button>
+          </div>
+          <p class="ayuda">Para salas de intercambio, el usuario debe participar en ese intercambio. Los nombres de barrio se normalizan en el servidor.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="titulo-chat">
+          <div class="panel-heading">
+            <div>
+              <h2 id="titulo-chat"><span class="numero-seccion">03</span>Enviar mensaje</h2>
+              <p>Envía un mensaje a la sala del intercambio indicado.</p>
+            </div>
+          </div>
+          <div class="fila">
+            <label>Mensaje (máximo 500 caracteres)
+              <input id="mensaje" maxlength="500" autocomplete="off" placeholder="Escribe un mensaje para la otra persona">
+            </label>
+            <button id="enviar-mensaje">Emitir evento</button>
+          </div>
+          <p class="ayuda">El servidor guarda el mensaje y difunde <code>nuevo_mensaje</code> a los miembros autorizados de la sala.</p>
+        </section>
+      </div>
+
+      <div class="pestanas" role="tablist" aria-label="Panel de conversación y actividad">
+        <button id="tab-mensajes" class="pestana" type="button" role="tab" aria-selected="false" aria-controls="panel-mensajes" tabindex="-1">Mensajes del intercambio</button>
+        <button id="tab-eventos" class="pestana" type="button" role="tab" aria-selected="true" aria-controls="panel-eventos">Actividad y notificaciones</button>
+      </div>
+
+      <section id="panel-mensajes" class="panel" role="tabpanel" aria-labelledby="tab-mensajes" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2>Conversación del intercambio</h2>
+            <p>El historial se carga desde la API y los mensajes nuevos llegan en tiempo real a los participantes conectados a esta sala.</p>
+          </div>
+          <button id="actualizar-mensajes" class="secundario" type="button">Actualizar historial</button>
+        </div>
+        <p id="estado-mensajes" class="estado-login" role="status" aria-live="polite">Conéctate y únete a un intercambio para cargar sus mensajes.</p>
+        <ol id="lista-mensajes" class="lista-mensajes" aria-live="polite" aria-relevant="additions">
+          <li class="mensajes-vacio">Todavía no hay mensajes para mostrar.</li>
+        </ol>
+      </section>
+
+      <section id="panel-eventos" class="panel" role="tabpanel" aria-labelledby="tab-eventos">
+        <div class="panel-heading">
+          <div>
+            <h2 id="titulo-eventos"><span class="numero-seccion">04</span>Registro del flujo</h2>
+            <p>Entradas, salidas, confirmaciones y errores aparecen aquí en orden cronológico.</p>
+          </div>
+          <div class="contadores" aria-label="Contadores de eventos">
+            <span class="contador">Salientes <strong id="contador-out">0</strong></span>
+            <span class="contador">Entrantes <strong id="contador-in">0</strong></span>
+            <span class="contador">ACK <strong id="contador-ack">0</strong></span>
+            <span class="contador">Errores <strong id="contador-error">0</strong></span>
+          </div>
+        </div>
+        <div class="eventos-cabecera">
+          <p class="ayuda" style="margin:0">Los datos se insertan como texto para evitar interpretar contenido como HTML.</p>
+        </div>
+        <div class="herramientas-feed">
+          <label>Filtrar registro
+            <select id="filtro">
+              <option value="todos">Todos los eventos</option>
+              <option value="out">Salientes del navegador</option>
+              <option value="in">Entrantes del servidor</option>
+              <option value="ack">ACK / respuestas</option>
+              <option value="error">Errores</option>
+              <option value="info">Estado y diagnóstico</option>
+            </select>
+          </label>
+          <button id="limpiar" class="secundario">Limpiar registro</button>
+        </div>
+        <ol id="eventos" class="feed" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="titulo-guia">
+        <div class="panel-heading">
+          <div>
+            <h2 id="titulo-guia">Secuencia rápida de prueba</h2>
+            <p>Ejecuta estos pasos en orden para observar el ciclo completo.</p>
+          </div>
+        </div>
+        <ol class="pasos">
+          <li>Inicia sesión aquí o pega un <code>tokenAcceso</code> vigente y pulsa <strong>Conectar</strong>; debe llegar <code>conexion_lista</code>.</li>
+          <li>Ingresa un ID de intercambio del que el usuario sea participante y pulsa <strong>Unirse al intercambio</strong>; revisa el evento saliente y su ACK.</li>
+          <li>Envía un mensaje; el registro mostrará <code>enviar_mensaje</code> saliente y el evento <code>nuevo_mensaje</code> cuando lo difunda el servidor.</li>
+          <li>Prueba el acceso sin JWT para comprobar <code>error_autenticacion</code>; los rechazos aparecen en rojo.</li>
+        </ol>
+      </section>
+    </main>
+    <footer>EcoTrueque Mocoa · Consola de diagnóstico para desarrollo y pruebas</footer>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const estado = $('estado');
+        const lista = $('eventos');
+        const nombresEventos = [
+          'conexion_lista',
+          'error_autenticacion',
+          'error_sala',
+          'error_mensaje',
+          'nuevo_mensaje',
+          'notificacion_correo',
+          'estado_intercambio_actualizado',
+          'nuevo_articulo_barrio',
+          'nueva_jornada_acopio',
+          'acopio_actualizado',
+        ];
+        const contadores = { out: 0, in: 0, ack: 0, error: 0 };
+        const mensajesPorId = new Map();
+        let socket = null;
+        let intercambioActivo = null;
+        let solicitudHistorial = 0;
+        $('endpoint-ws').textContent = `${window.location.origin}/tiempo-real`;
+
+        function cambiarPestana(nombre) {
+          const mensajesActivos = nombre === 'mensajes';
+          $('tab-mensajes').setAttribute('aria-selected', String(mensajesActivos));
+          $('tab-eventos').setAttribute('aria-selected', String(!mensajesActivos));
+          $('tab-mensajes').tabIndex = mensajesActivos ? 0 : -1;
+          $('tab-eventos').tabIndex = mensajesActivos ? -1 : 0;
+          $('panel-mensajes').hidden = !mensajesActivos;
+          $('panel-eventos').hidden = mensajesActivos;
+        }
+
+        function mostrarMensajes() {
+          const contenedor = $('lista-mensajes');
+          const mensajes = [...mensajesPorId.values()].sort((a, b) => {
+            const diferencia = Date.parse(a.marcaTiempo) - Date.parse(b.marcaTiempo);
+            return Number.isNaN(diferencia) || diferencia === 0
+              ? a.id.localeCompare(b.id, undefined, { numeric: true })
+              : diferencia;
+          });
+          contenedor.replaceChildren();
+
+          if (mensajes.length === 0) {
+            const vacio = document.createElement('li');
+            vacio.className = 'mensajes-vacio';
+            vacio.textContent = 'Todavía no hay mensajes para este intercambio.';
+            contenedor.append(vacio);
+            return;
+          }
+
+          mensajes.slice(-200).forEach((mensaje) => {
+            const fila = document.createElement('li');
+            fila.className = 'mensaje-chat';
+            const encabezado = document.createElement('header');
+            const autor = document.createElement('strong');
+            autor.textContent = mensaje.nombre || `Usuario ${mensaje.usuarioId}`;
+            const fecha = document.createElement('time');
+            fecha.dateTime = mensaje.marcaTiempo;
+            const instante = new Date(mensaje.marcaTiempo);
+            fecha.textContent = Number.isNaN(instante.getTime())
+              ? ''
+              : instante.toLocaleString();
+            encabezado.append(autor, fecha);
+
+            const contenido = document.createElement('p');
+            contenido.textContent = mensaje.contenido;
+            fila.append(encabezado, contenido);
+            contenedor.append(fila);
+          });
+          contenedor.scrollTop = contenedor.scrollHeight;
+        }
+
+        function agregarMensaje(datos) {
+          if (
+            !datos ||
+            typeof datos !== 'object' ||
+            !Number.isSafeInteger(datos.mensajeId ?? datos.id) ||
+            typeof datos.contenido !== 'string'
+          ) {
+            return;
+          }
+          const identificador = String(datos.mensajeId ?? datos.id);
+          const usuario = datos.usuario && typeof datos.usuario === 'object'
+            ? datos.usuario
+            : {};
+          const marcaTiempo =
+            datos.marcaTiempo ?? datos.creadoEn ?? new Date().toISOString();
+          mensajesPorId.set(identificador, {
+            id: identificador,
+            usuarioId: datos.usuarioId ?? usuario.id ?? 'desconocido',
+            nombre: datos.nombre ?? usuario.nombre,
+            contenido: datos.contenido,
+            marcaTiempo:
+              typeof marcaTiempo === 'string'
+                ? marcaTiempo
+                : new Date(marcaTiempo).toISOString(),
+          });
+          mostrarMensajes();
+        }
+
+        async function cargarHistorial() {
+          const token = $('token').value.trim();
+          const intercambioId = Number($('intercambio-id').value);
+          if (!token || !Number.isSafeInteger(intercambioId) || intercambioId < 1) {
+            $('estado-mensajes').textContent =
+              'Inicia sesión y escribe un ID de intercambio válido.';
+            return;
+          }
+
+          const solicitud = ++solicitudHistorial;
+          $('estado-mensajes').textContent = 'Cargando historial…';
+          try {
+            const respuesta = await fetch(
+              `/api/v1/intercambios/${intercambioId}/mensajes`,
+              { headers: { Authorization: `Bearer ${token}` } },
+            );
+            const resultado = await respuesta.json();
+            if (!respuesta.ok) {
+              const detalle = Array.isArray(resultado.mensaje)
+                ? resultado.mensaje.join(', ')
+                : resultado.mensaje;
+              throw new Error(
+                detalle || 'No se pudo cargar el historial del intercambio.',
+              );
+            }
+            if (
+              solicitud !== solicitudHistorial ||
+              intercambioId !== intercambioActivo
+            ) {
+              return;
+            }
+
+            const mensajes = Array.isArray(resultado)
+              ? resultado
+              : Array.isArray(resultado.elementos)
+                ? resultado.elementos
+                : Array.isArray(resultado.datos)
+                  ? resultado.datos
+                  : [];
+            mensajes.forEach(agregarMensaje);
+            $('estado-mensajes').textContent =
+              `Historial actualizado: ${mensajes.length} mensaje(s). Los mensajes nuevos aparecerán en tiempo real.`;
+          } catch (error) {
+            if (solicitud === solicitudHistorial) {
+              $('estado-mensajes').textContent =
+                error instanceof Error
+                  ? error.message
+                  : 'No se pudo cargar el historial.';
+            }
+          }
+        }
+
+        function actualizarContadores() {
+          Object.entries(contadores).forEach(([tipo, cantidad]) => {
+            $(`contador-${tipo}`).textContent = String(cantidad);
+          });
+        }
+
+        function registrar(tipo, nombre, datos) {
+          const fila = document.createElement('li');
+          fila.dataset.tipo = tipo;
+          const marca = document.createElement('time');
+          marca.className = 'marca-tiempo';
+          marca.dateTime = new Date().toISOString();
+          marca.textContent = `[${new Date().toLocaleTimeString()}]`;
+
+          const contenido = document.createElement('div');
+          contenido.className = 'feed-contenido';
+          const meta = document.createElement('div');
+          meta.className = 'feed-meta';
+          const etiqueta = document.createElement('span');
+          etiqueta.className = `tipo tipo-${tipo}`;
+          etiqueta.textContent = {
+            out: 'SALIENTE',
+            in: 'ENTRANTE',
+            ack: 'ACK',
+            error: 'ERROR',
+            info: 'INFO',
+          }[tipo] || tipo.toUpperCase();
+          const evento = document.createElement('span');
+          evento.className = 'nombre-evento';
+          evento.textContent = nombre;
+          meta.append(etiqueta, evento);
+          const detalle = document.createElement('pre');
+          detalle.className = 'feed-datos';
+          try {
+            detalle.textContent = JSON.stringify(datos ?? {}, null, 2);
+          } catch {
+            detalle.textContent = String(datos);
+          }
+          contenido.append(meta, detalle);
+          fila.append(marca, contenido);
+          lista.prepend(fila);
+
+          if (Object.prototype.hasOwnProperty.call(contadores, tipo)) {
+            contadores[tipo] += 1;
+            actualizarContadores();
+          }
+          fila.hidden = $('filtro').value !== 'todos' && $('filtro').value !== tipo;
+          while (lista.children.length > 200) lista.lastElementChild.remove();
+        }
+
+        function cambiarEstado(texto, tipo) {
+          estado.textContent = texto;
+          estado.dataset.estado = tipo;
+          $('desconectar').disabled = tipo !== 'conectado';
+        }
+
+        function configurarEventos(conexion) {
+          nombresEventos.forEach((nombre) => {
+            conexion.on(nombre, (datos) => {
+              const esError = nombre.startsWith('error_');
+              registrar(esError ? 'error' : 'in', nombre, datos);
+              if (
+                nombre === 'nuevo_mensaje' &&
+                datos?.intercambioId === intercambioActivo
+              ) {
+                agregarMensaje(datos);
+              }
+            });
+          });
+          conexion.on('connect', () => {
+            cambiarEstado('Conectado', 'conectado');
+            registrar('info', 'connect', {
+              socketId: conexion.id,
+              transporte: conexion.io.engine.transport.name,
+            });
+          });
+          conexion.on('disconnect', (motivo) => {
+            cambiarEstado(`Desconectado (${motivo})`, 'desconectado');
+            registrar('info', 'disconnect', { motivo });
+          });
+          conexion.on('connect_error', (error) => {
+            cambiarEstado('Conexión rechazada', 'error');
+            registrar('error', 'connect_error', { mensaje: error.message });
+          });
+        }
+
+        function conectar(token) {
+          cambiarPestana('eventos');
+          if (typeof window.io !== 'function') {
+            cambiarEstado('Cliente Socket.IO no disponible', 'error');
+            registrar('error', 'socketio_no_disponible', {
+              mensaje: 'Abre esta consola desde el servidor de la API para cargar el cliente de Socket.IO.',
+            });
+            return;
+          }
+          if (socket) socket.disconnect();
+          cambiarEstado('Conectando…', 'conectando');
+          registrar('info', 'connect_attempt', {
+            namespace: '/tiempo-real',
+            autenticacion: token ? 'JWT proporcionado' : 'sin JWT',
+          });
+          socket = window.io(`${window.location.origin}/tiempo-real`, {
+            auth: token ? { token } : {},
+            reconnection: false,
+            timeout: 5000,
+            autoConnect: false,
+          });
+          configurarEventos(socket);
+          socket.connect();
+        }
+
+        function emitir(nombre, datos, esperaConfirmacion) {
+          if (!socket || !socket.connected) {
+            registrar('error', 'accion_no_enviada', {
+              evento: nombre,
+              mensaje: 'Conecta primero la consola con un JWT válido.',
+            });
+            return;
+          }
+          registrar('out', nombre, datos);
+          if (esperaConfirmacion) {
+            socket.emit(nombre, datos, (respuesta) => {
+              registrar('ack', `${nombre}:ack`, respuesta);
+              if (
+                nombre === 'unirse_sala_intercambio' &&
+                respuesta?.sala === `intercambio:${intercambioActivo}`
+              ) {
+                void cargarHistorial();
+              }
+              if (nombre === 'enviar_mensaje' && respuesta?.mensajeId) {
+                $('mensaje').value = '';
+              }
+            });
+            return;
+          }
+          socket.emit(nombre, datos);
+        }
+
+        $('conectar').addEventListener('click', () => {
+          conectar($('token').value.trim());
+        });
+        $('sin-token').addEventListener('click', () => conectar(''));
+        $('desconectar').addEventListener('click', () => {
+          if (socket) socket.disconnect();
+        });
+        $('mostrar-token').addEventListener('click', () => {
+          const visible = $('token').type === 'text';
+          $('token').type = visible ? 'password' : 'text';
+          $('mostrar-token').textContent = visible ? 'Mostrar token' : 'Ocultar token';
+          $('mostrar-token').setAttribute('aria-pressed', String(!visible));
+        });
+        $('copiar-token').addEventListener('click', async () => {
+          const token = $('token').value.trim();
+          if (!token) {
+            $('estado-login').textContent = 'Inicia sesión para obtener un token.';
+            return;
+          }
+          try {
+            await navigator.clipboard.writeText(token);
+            $('estado-login').textContent = 'Token copiado al portapapeles.';
+          } catch {
+            $('estado-login').textContent =
+              'No se pudo copiar. Puedes mostrar el token y copiarlo manualmente.';
+          }
+        });
+        $('mostrar-contrasena').addEventListener('click', () => {
+          const visible = $('contrasena').type === 'text';
+          $('contrasena').type = visible ? 'password' : 'text';
+          $('mostrar-contrasena').textContent = visible
+            ? 'Mostrar contraseña'
+            : 'Ocultar contraseña';
+          $('mostrar-contrasena').setAttribute('aria-pressed', String(!visible));
+        });
+        $('iniciar-sesion').addEventListener('click', async () => {
+          const boton = $('iniciar-sesion');
+          cambiarPestana('eventos');
+          boton.disabled = true;
+          $('estado-login').textContent = 'Verificando credenciales…';
+          try {
+            const respuesta = await fetch('/api/v1/autenticacion/iniciar-sesion', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                correo: $('correo').value,
+                contrasena: $('contrasena').value,
+              }),
+            });
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || typeof resultado.tokenAcceso !== 'string') {
+              const detalle = Array.isArray(resultado.mensaje)
+                ? resultado.mensaje.join(', ')
+                : resultado.mensaje;
+              throw new Error(
+                detalle || 'No fue posible iniciar sesión. Revisa el correo y la contraseña.',
+              );
+            }
+            $('token').value = resultado.tokenAcceso;
+            $('contrasena').value = '';
+            $('estado-login').textContent =
+              `Sesión iniciada como ${resultado.usuario?.nombre ?? resultado.usuario?.correo ?? 'usuario'}. JWT listo y conexión en curso.`;
+            registrar('info', 'login_completado', {
+              mensaje: 'JWT recibido y conservado solo en memoria; iniciando conexión WebSocket.',
+            });
+            conectar(resultado.tokenAcceso);
+          } catch (error) {
+            $('estado-login').textContent =
+              error instanceof Error ? error.message : 'Error de autenticación.';
+            registrar('error', 'login_error', {
+              mensaje: error instanceof Error ? error.message : 'Error de autenticación.',
+            });
+          } finally {
+            boton.disabled = false;
+          }
+        });
+        $('unirse-intercambio').addEventListener('click', () => {
+          cambiarPestana('eventos');
+          const intercambioId = Number($('intercambio-id').value);
+          if (!Number.isSafeInteger(intercambioId) || intercambioId < 1) {
+            registrar('error', 'entrada_invalida', {
+              campo: 'intercambioId',
+              mensaje: 'Ingresa un ID entero mayor que cero.',
+            });
+            return;
+          }
+          intercambioActivo = intercambioId;
+          mensajesPorId.clear();
+          mostrarMensajes();
+          $('estado-mensajes').textContent =
+            `Solicitando acceso al intercambio ${intercambioId}…`;
+          cambiarPestana('eventos');
+          emitir('unirse_sala_intercambio', { intercambioId }, true);
+        });
+        $('actualizar-mensajes').addEventListener('click', () => {
+          void cargarHistorial();
+        });
+        $('unirse-barrio').addEventListener('click', () => {
+          cambiarPestana('eventos');
+          emitir('unirse_sala_barrio', { barrio: $('barrio').value }, true);
+        });
+        $('enviar-mensaje').addEventListener('click', () => {
+          cambiarPestana('eventos');
+          const intercambioId = Number($('intercambio-id').value);
+          if (!Number.isSafeInteger(intercambioId) || intercambioId < 1) {
+            registrar('error', 'entrada_invalida', {
+              campo: 'intercambioId',
+              mensaje: 'Ingresa un ID entero mayor que cero.',
+            });
+            return;
+          }
+          emitir(
+            'enviar_mensaje',
+            { intercambioId, contenido: $('mensaje').value },
+            true,
+          );
+        });
+        $('mensaje').addEventListener('keydown', (evento) => {
+          if (evento.key === 'Enter') {
+            evento.preventDefault();
+            $('enviar-mensaje').click();
+          }
+        });
+        $('filtro').addEventListener('change', () => {
+          Array.from(lista.children).forEach((fila) => {
+            fila.hidden = $('filtro').value !== 'todos' && $('filtro').value !== fila.dataset.tipo;
+          });
+          $('tab-mensajes').addEventListener('click', () => cambiarPestana('mensajes'));
+          $('tab-eventos').addEventListener('click', () => cambiarPestana('eventos'));
+          $('tab-mensajes').addEventListener('keydown', (evento) => {
+            if (evento.key === 'ArrowRight') {
+              cambiarPestana('eventos');
+              $('tab-eventos').focus();
+            }
+          });
+          $('tab-eventos').addEventListener('keydown', (evento) => {
+            if (evento.key === 'ArrowLeft') {
+              cambiarPestana('mensajes');
+              $('tab-mensajes').focus();
+            }
+          });
+        });
+        $('limpiar').addEventListener('click', () => {
+          lista.replaceChildren();
+          Object.keys(contadores).forEach((tipo) => {
+            contadores[tipo] = 0;
+          });
+          actualizarContadores();
+        });
+      })();
+    </script>
+  </body>
+</html>

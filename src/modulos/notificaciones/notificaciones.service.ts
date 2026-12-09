@@ -5,6 +5,17 @@ import * as path from 'node:path';
 import * as nodemailer from 'nodemailer';
 import { crearTransportadorCorreo } from './configuracion-correo';
 
+function escaparHtml(valor: string): string {
+  const entidades: Record<string, string> = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  };
+  return valor.replace(/[&<>"']/g, (caracter) => entidades[caracter] ?? caracter);
+}
+
 @Injectable()
 export class NotificacionesService {
   private readonly logger = new Logger('NotificacionesService');
@@ -20,7 +31,10 @@ export class NotificacionesService {
   ): string {
     return Object.entries(variables).reduce(
       (contenido, [clave, valor]) =>
-        contenido.replaceAll(`{{${clave}}}`, String(valor ?? '')),
+        contenido.replaceAll(
+          `{{${clave}}}`,
+          escaparHtml(String(valor ?? '')),
+        ),
       plantilla,
     );
   }
@@ -30,7 +44,7 @@ export class NotificacionesService {
     asunto: string,
     plantillaNombre: string,
     variables: Record<string, string | number | null | undefined>,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const directorio = path.resolve(process.cwd(), 'publico', 'correo');
     const contenido = fs.readFileSync(
       path.join(directorio, `${plantillaNombre}.html`),
@@ -45,7 +59,7 @@ export class NotificacionesService {
       this.logger.log(
         `Correo simulado para ${destinatario}: "${asunto}" (${plantillaNombre}.html)`,
       );
-      return;
+      return false;
     }
 
     try {
@@ -54,20 +68,15 @@ export class NotificacionesService {
         to: destinatario,
         subject: asunto,
         html,
-        attachments: [
-          {
-            filename: 'ecotrueque-mocoa.gif',
-            path: path.join(directorio, 'ecotrueque-mocoa.gif'),
-            cid: 'ecotrueque-banner@mocoa',
-          },
-        ],
       });
+      return true;
     } catch (error) {
       this.logger.warn(
         `No fue posible enviar el correo "${asunto}" a ${destinatario}: ${
           error instanceof Error ? error.message : String(error)
         }`,
       );
+      return false;
     }
   }
 
@@ -88,8 +97,8 @@ export class NotificacionesService {
     nombreSolicitante: string,
     tituloArticulo: string,
     mensajeInicial: string,
-  ): Promise<void> {
-    await this.enviar(destinatario, 'Nueva solicitud de intercambio', 'nueva-solicitud', {
+  ): Promise<boolean> {
+    return this.enviar(destinatario, 'Nueva solicitud de intercambio', 'nueva-solicitud', {
       nombreDueno,
       nombreSolicitante,
       tituloArticulo,
@@ -103,8 +112,8 @@ export class NotificacionesService {
     tituloArticulo: string,
     barrio: string,
     intercambioId: number,
-  ): Promise<void> {
-    await this.enviar(
+  ): Promise<boolean> {
+    return this.enviar(
       destinatario,
       'Tu intercambio fue aceptado',
       'intercambio-aceptado',
@@ -119,13 +128,18 @@ export class NotificacionesService {
     barrio: string,
     cantidadKg: number,
     descripcion: string,
-  ): Promise<void> {
-    await this.enviar(destinatario, 'Comprobante de acopio', 'comprobante-acopio', {
-      nombreVecino,
-      nombrePunto,
-      barrio,
-      cantidadKg,
-      descripcion,
-    });
+  ): Promise<boolean> {
+    return this.enviar(
+      destinatario,
+      'Comprobante de acopio',
+      'comprobante-acopio',
+      {
+        nombreVecino,
+        nombrePunto,
+        barrio,
+        cantidadKg,
+        descripcion,
+      },
+    );
   }
 }

@@ -21,7 +21,7 @@ const entornoBase = {
 };
 
 describe('esquemaConfiguracion', () => {
-  it.each(['.env.example', '.env.development', '.env.test'])(
+  it.each(['.env.example', '.env.test'])(
     'valida la configuración documentada en %s',
     (archivo) => {
       const valores = parse(
@@ -39,6 +39,27 @@ describe('esquemaConfiguracion', () => {
     });
 
     expect(resultado.error).toBeUndefined();
+  });
+
+  it('permite configurar la CA TLS solo en el entorno de pruebas', () => {
+    const resultado = esquemaConfiguracion.validate({
+      ...entornoBase,
+      BD_TLS_CA: '/ruta/privada/ca.pem',
+      SEMILLA_ADMIN_ACTIVA: false,
+    });
+
+    expect(resultado.error).toBeUndefined();
+  });
+
+  it('rechaza configurar la CA TLS fuera del entorno de pruebas', () => {
+    const resultado = esquemaConfiguracion.validate({
+      ...entornoBase,
+      NODE_ENV: 'development',
+      BD_TLS_CA: '/ruta/privada/ca.pem',
+      SEMILLA_ADMIN_ACTIVA: false,
+    });
+
+    expect(resultado.error).toBeDefined();
   });
 
   it('rechaza CORS con comodín', () => {

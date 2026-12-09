@@ -1,10 +1,65 @@
 <!doctype html>
 <html lang="es">
-<body style="margin:0;padding:24px;background:#F4F8F5;color:#1F2933;font-family:Arial,sans-serif;">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:auto;background:#ffffff;border-radius:12px;overflow:hidden;">
-<tr><td style="background:#1B4332;padding:20px;text-align:center;color:#ffffff;"><img src="cid:ecotrueque-banner@mocoa" alt="EcoTrueque Mocoa" width="260" style="display:block;margin:auto;border:0;max-width:100%;"></td></tr>
-<tr><td style="padding:28px;"><h1 style="color:#1B4332;margin-top:0;">Comprobante de acopio</h1>
-<p>Hola {{nombreVecino}}, aqui esta el registro de tu entrega.</p>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="10" style="border:1px solid #E9C46A;"><tr><td><strong>Punto:</strong> {{nombrePunto}}</td></tr><tr><td><strong>Barrio:</strong> {{barrio}}</td></tr><tr><td><strong>Cantidad:</strong> {{cantidadKg}} kg</td></tr><tr><td><strong>Descripcion:</strong> {{descripcion}}</td></tr></table>
-</td></tr><tr><td style="padding:16px;text-align:center;background:#F4F8F5;color:#1F2933;font-size:12px;border-top:3px solid #E9C46A;">EcoTrueque Mocoa</td></tr>
-</table></body></html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Comprobante de acopio | EcoTrueque Mocoa</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f1f5f2;color:#23372f;font-family:Arial,Helvetica,sans-serif;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Confirmamos el registro de tu aporte en una jornada de acopio.</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f2;">
+      <tr>
+        <td align="center" style="padding:34px 14px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;background-color:#ffffff;border:1px solid #dfe8e2;border-radius:16px;overflow:hidden;">
+            <tr>
+              <td style="padding:28px 34px;background-color:#173d32;border-bottom:4px solid #d6ad59;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td valign="middle" style="width:42px;height:42px;border-radius:50%;background-color:#d6ad59;color:#173d32;text-align:center;font-size:22px;font-weight:bold;">E</td>
+                    <td valign="middle" style="padding-left:12px;color:#ffffff;font-size:20px;font-weight:bold;">EcoTrueque <span style="color:#e6c982;">Mocoa</span></td>
+                  </tr>
+                </table>
+                <p style="margin:20px 0 0;color:#c9d9d0;font-size:11px;font-weight:bold;letter-spacing:1.6px;">APORTE REGISTRADO</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:38px 34px 32px;">
+                <p style="margin:0 0 10px;color:#2d6a4f;font-size:12px;font-weight:bold;letter-spacing:1.4px;">COMPROBANTE DE ACOPIO</p>
+                <h1 style="margin:0 0 14px;color:#173d32;font-size:28px;line-height:1.25;">Gracias por tu aporte, {{nombreVecino}}</h1>
+                <p style="margin:0 0 24px;color:#53645c;font-size:15px;line-height:1.7;">Tu entrega quedó registrada. Conserva este correo como constancia de participación en la jornada.</p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #dfe8e2;border-radius:10px;overflow:hidden;">
+                  <tr>
+                    <td style="padding:14px 18px;background-color:#f4f8f5;color:#697a71;font-size:11px;font-weight:bold;letter-spacing:1px;">PUNTO DE ACOPIO</td>
+                    <td align="right" style="padding:14px 18px;background-color:#f4f8f5;color:#173d32;font-size:14px;font-weight:bold;">{{nombrePunto}}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:14px 18px;border-top:1px solid #e7eee9;color:#697a71;font-size:13px;">Barrio</td>
+                    <td align="right" style="padding:14px 18px;border-top:1px solid #e7eee9;color:#23372f;font-size:13px;font-weight:bold;">{{barrio}}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:14px 18px;border-top:1px solid #e7eee9;color:#697a71;font-size:13px;">Cantidad recibida</td>
+                    <td align="right" style="padding:14px 18px;border-top:1px solid #e7eee9;color:#2d6a4f;font-size:16px;font-weight:bold;">{{cantidadKg}} kg</td>
+                  </tr>
+                </table>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:18px;background-color:#fffaf0;border-left:4px solid #d6ad59;">
+                  <tr>
+                    <td style="padding:16px 18px;">
+                      <p style="margin:0 0 6px;color:#88713b;font-size:11px;font-weight:bold;letter-spacing:1px;">DESCRIPCIÓN DEL APORTE</p>
+                      <p style="margin:0;color:#53645c;font-size:14px;line-height:1.6;">{{descripcion}}</p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 34px;background-color:#f4f8f5;border-top:1px solid #e1ebe4;color:#75847c;font-size:12px;line-height:1.6;">
+                <strong style="color:#173d32;">EcoTrueque Mocoa</strong><br>
+                Cada aporte fortalece la colaboración en nuestros barrios.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
